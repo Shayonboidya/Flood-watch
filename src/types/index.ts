@@ -6,7 +6,7 @@ export type AlertStatus = "ACTIVE" | "ACKNOWLEDGED" | "RESOLVED";
 export interface SensorReading {
   deviceId: string;
   timestamp: string; // ISO 8601
-  waterLevelCm: number;
+  waterLevelCm: number | null;
   distanceCm: number;
   temperature: number;
   humidity: number;

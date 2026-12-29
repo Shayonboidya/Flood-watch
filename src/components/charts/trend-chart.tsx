@@ -5,10 +5,22 @@ import { format } from "date-fns";
 import type { SensorReading } from "@/types";
 type Key = "waterLevelCm" | "temperature" | "humidity" | "rainRawValue";
 export function TrendChart({ data, dataKey, label, unit }: { data: SensorReading[]; dataKey: Key; label: string; unit: string }) {
-  const rows = useMemo(() => data.map((d) => ({ t: format(new Date(d.timestamp), "HH:mm"), v: d[dataKey] })), [data, dataKey]);
+  // const rows = useMemo(() => data.map((d) => ({ t: format(new Date(d.timestamp), "HH:mm"), v: d[dataKey] })), [data, dataKey]);
+  
+  const rows = useMemo(
+  () =>
+    data
+      .filter((d) => typeof d[dataKey] === "number")
+      .map((d) => ({
+        t: format(new Date(d.timestamp), "HH:mm"),
+        v: d[dataKey] as number,
+      })),
+  [data, dataKey]
+);
+
   if (!rows.length) return <p className="py-10 text-center text-sm text-muted">No readings for this range.</p>;
   return (
-    <div role="img" aria-label={`${label} over time (demo data)`} className="h-64 w-full">
+    <div role="img" aria-label={`${label} over time`} className="h-64 w-full">
       <ResponsiveContainer>
         <AreaChart data={rows}>
           <defs><linearGradient id={`g-${dataKey}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#22d3ee" stopOpacity={0.4} /><stop offset="100%" stopColor="#22d3ee" stopOpacity={0} /></linearGradient></defs>
