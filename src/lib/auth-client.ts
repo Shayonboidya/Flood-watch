@@ -1,7 +1,5 @@
-import { createAuthClient } from "better-auth/react"
-export const authClient = createAuthClient({
-    /** The base URL of the server (optional if you're using the same domain) */
-    baseURL: process.env.NEXT_PUBLIC_APP_URL as string,
-})
+import { createAuthClient } from "better-auth/client";
 
-export const { signIn, signUp, useSession } = createAuthClient()
+export const authClient = createAuthClient({
+  baseURL: process.env.NEXT_PUBLIC_APP_URL, // the base URL of your auth server
+});

@@ -1,5 +1,5 @@
 import { MongoClient } from "mongodb";
-import { hashPassword } from "better-auth"; // Better Auth's hashing utility
+import bcrypt from "bcryptjs";
 
 async function seedAdmin() {
   const uri = process.env.MONGODB_URI;
@@ -22,7 +22,7 @@ async function seedAdmin() {
     if (existingUser) {
       console.log("Admin user already exists. Skipping role assignment to avoid overwrite.");
     } else {
-      const hashedPassword = await hashPassword(adminPassword);
+      const hashedPassword = await bcrypt.hash(adminPassword, 10);
       await users.insertOne({
         email: adminEmail,
         password: hashedPassword,

@@ -4,6 +4,6 @@ import { AdminShell } from "@/components/layout/role-shells";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const s = await getSession();
   if (!s) redirect("/login");
-  if (s.role !== "ADMIN") redirect("/dashboard"); // server-side role check (not just hidden links)
+  if (s.role !== "ADMIN") redirect("/dashboard");
   return <AdminShell userName={s.name}>{children}</AdminShell>;
 }

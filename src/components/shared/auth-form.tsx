@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
 import { homeFor } from "@/lib/auth/types";
+import { authClient } from "@/lib/auth-client";
 const login = z.object({ email: z.string().email("Enter a valid email"), password: z.string().min(8, "At least 8 characters") });
 const register = login.extend({ name: z.string().min(2, "Enter your name"), confirm: z.string(), terms: z.literal(true, { error: "You must accept the terms" }) })
   .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "Passwords do not match" });
@@ -16,7 +16,15 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const { register: reg, handleSubmit, formState: { errors, isSubmitting } } = useForm<V>({ resolver: zodResolver(mode === "login" ? login : register) as never });
   const submit = async (v: V) => {
     setErr("");
-    try { const u = mode === "login" ? await auth.signIn(v.email, v.password) : await auth.signUp(v.name!, v.email, v.password); r.push(homeFor(u.role)); }
+    try {
+      if (mode === "login") {
+        await authClient.signIn.email({ email: v.email, password: v.password });
+        r.push(homeFor("USER")); // Redirect handled by Better Auth session
+      } else {
+        await authClient.signUp.email({ email: v.email, password: v.password, name: v.name! });
+        r.push(homeFor("USER"));
+      }
+    }
     catch { setErr("Something went wrong. Please try again."); }
   };
   const field = (id: keyof V, label: string, type = "text") => (
@@ -25,7 +33,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   return (
     <form onSubmit={handleSubmit(submit)} className="mx-auto mt-16 w-full max-w-sm space-y-4 rounded-2xl border border-line bg-card p-6">
       <h1 className="text-xl font-semibold">{mode === "login" ? "Log in" : "Create account"}</h1>
-      <p className="rounded-lg border border-warn/30 bg-warn/10 p-2 text-xs text-warn">MOCK AUTH (development only, not secure). Use admin@demo.local for the admin view; any password with 8+ characters.</p>
+      <p className="rounded-lg border border-warn/30 bg-warn/10 p-2 text-xs text-warn">Email/Password authentication enabled. Please use your credentials.</p>
       {mode === "register" && field("name", "Full name")}
       {field("email", "Email", "email")}{field("password", "Password", "password")}
       {mode === "register" && <>{field("confirm", "Confirm password", "password")}<label className="flex items-center gap-2 text-sm"><input type="checkbox" {...reg("terms")} />I accept the terms</label>{errors.terms && <p role="alert" className="text-xs text-danger">{errors.terms.message as string}</p>}</>}

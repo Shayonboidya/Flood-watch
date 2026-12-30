@@ -1,8 +1,17 @@
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import type { SessionUser } from "@/types";
-/** Server-side session read. MOCK: parses the demo cookie. Swap for auth.api.getSession() (Better Auth). */
+
+/** Server-side session read using Better Auth. */
 export async function getSession(): Promise<SessionUser | null> {
-  const raw = (await cookies()).get("demo_session")?.value;
-  if (!raw) return null;
-  try { return JSON.parse(decodeURIComponent(raw)) as SessionUser; } catch { return null; }
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  if (!session) return null;
+  return {
+    id: session.user.id,
+    name: session.user.name,
+    email: session.user.email,
+    role: (session.user as any).role || "USER", // Map to Role type
+  };
 }

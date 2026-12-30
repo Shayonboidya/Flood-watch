@@ -11,6 +11,7 @@
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.32",
     "@hookform/resolvers": "^7.0.20",
+    "bcryptjs": "^3.0.3",
     "better-auth": "^1.7.32",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

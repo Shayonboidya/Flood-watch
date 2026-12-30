@@ -3,11 +3,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Menu, X, Waves, LogOut, type LucideIcon } from "lucide-react";
-import { auth } from "@/lib/auth";
+import { authClient } from "@/lib/auth-client";
 export interface NavItem { href: string; label: string; icon: LucideIcon }
 export function Shell({ nav, title, userName, children }: { nav: NavItem[]; title: string; userName: string; children: React.ReactNode }) {
   const path = usePathname(), router = useRouter(), [open, setOpen] = useState(false);
-  const logout = async () => { await auth.signOut(); router.push("/login"); };
+  const logout = async () => { await authClient.signOut(); router.push("/login"); };
   const side = (
     <nav aria-label={`${title} navigation`} className="flex h-full flex-col gap-1 p-4">
       <Link href="/" className="mb-4 flex items-center gap-2 font-semibold"><Waves className="size-5 text-primary" />FloodWatch <span className="text-xs text-muted">{title}</span></Link>
