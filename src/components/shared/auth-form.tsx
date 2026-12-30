@@ -39,7 +39,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       {mode === "register" && <>{field("confirm", "Confirm password", "password")}<label className="flex items-center gap-2 text-sm"><input type="checkbox" {...reg("terms")} />I accept the terms</label>{errors.terms && <p role="alert" className="text-xs text-danger">{errors.terms.message as string}</p>}</>}
       {err && <p role="alert" className="text-sm text-danger">{err}</p>}
       <button disabled={isSubmitting} className="w-full rounded-lg bg-primary py-2 font-medium text-bg disabled:opacity-50">{isSubmitting ? "Please wait…" : mode === "login" ? "Log in" : "Register"}</button>
-      <p className="text-xs text-muted">Google login: not configured. Forgot password: placeholder.</p>
+      <p className="text-xs text-muted">Google login: not configured. <a href="/forgot-password" className="underline">Forgot password</a>.</p>
     </form>
   );
 }

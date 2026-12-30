@@ -99,18 +99,23 @@ export function DashboardLive({
   );
 
   useEffect(() => {
-    // Load from cache on mount if initial data is empty
-    if (!initialSummary.latest) {
-      const cached = localStorage.getItem(DASHBOARD_CACHE_KEY);
-      if (cached) {
+    const cached = localStorage.getItem(DASHBOARD_CACHE_KEY);
+    if (cached) {
+      try {
         const { summary: cachedSummary, history: cachedHistory } = JSON.parse(cached);
-        setSummary(cachedSummary);
-        setHistory(cachedHistory);
-        setLastUpdated(new Date(cachedSummary.latest.timestamp).toLocaleTimeString());
-        setIsOffline(true);
+        if (cachedSummary) {
+          setSummary(cachedSummary);
+          setHistory(cachedHistory ?? []);
+          if (cachedSummary?.latest?.timestamp) {
+            setLastUpdated(new Date(cachedSummary.latest.timestamp).toLocaleTimeString());
+          }
+          setIsOffline(true);
+        }
+      } catch {
+        // ignore corrupt cache
       }
     }
-  }, [initialSummary.latest]);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -168,7 +173,24 @@ export function DashboardLive({
         setLastUpdated(new Date().toLocaleTimeString());
       } catch (error) {
         console.error("Dashboard refresh error:", error);
-        if (active) setIsOffline(true);
+        if (active) {
+          setIsOffline(true);
+          const cached = localStorage.getItem(DASHBOARD_CACHE_KEY);
+          if (cached) {
+            try {
+              const { summary: cachedSummary, history: cachedHistory } = JSON.parse(cached);
+              if (cachedSummary) {
+                setSummary(cachedSummary);
+                setHistory(cachedHistory ?? []);
+                if (cachedSummary?.latest?.timestamp) {
+                  setLastUpdated(new Date(cachedSummary.latest.timestamp).toLocaleTimeString());
+                }
+              }
+            } catch {
+              // ignore corrupt cache
+            }
+          }
+        }
       } finally {
         inFlight = false;
       }
