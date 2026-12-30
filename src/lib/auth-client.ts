@@ -1,5 +1,7 @@
 import { createAuthClient } from "better-auth/client";
+import { emailOTPClient } from "better-auth/client/plugins";
 
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_APP_URL, // the base URL of your auth server
+  baseURL: process.env.NEXT_PUBLIC_APP_URL,
+  plugins: [emailOTPClient()],
 });

@@ -1,26 +1,45 @@
 import { betterAuth } from "better-auth";
-import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { MongoClient } from "mongodb";
+import { adapter } from "./better-auth-adapter";
+import { admin } from "better-auth/plugins/admin";
+import { emailOTP } from "better-auth/plugins/email-otp";
+import { Resend } from "resend";
 
-if (!process.env.MONGODB_URI) {
-  throw new Error("MONGODB_URI is not defined");
+if (!process.env.RESEND_API_KEY) {
+  throw new Error("RESEND_API_KEY is not defined");
 }
 
-const client = new MongoClient(process.env.MONGODB_URI);
-const db = client.db("flood_monitor");
+if (!process.env.RESEND_FROM_EMAIL) {
+  throw new Error("RESEND_FROM_EMAIL is not defined");
+}
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const auth = betterAuth({
-  database: mongodbAdapter(db),
+  database: adapter,
   emailAndPassword: {
     enabled: true,
   },
-  // Add role configuration
-  roles: {
-    admin: {
-      permissions: ["manage-users", "manage-sensors", "manage-alerts"],
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     },
-    user: {
-      permissions: ["view-sensors"],
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID || "",
+      clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
     },
   },
+  plugins: [
+    admin(),
+    emailOTP({
+      async sendVerificationOTP({ email, otp, type }) {
+        await resend.emails.send({
+          from: process.env.RESEND_FROM_EMAIL!,
+          to: email,
+          subject: "Verification Code",
+          text: `Your verification code is ${otp}`,
+        });
+      },
+    }),
+  ],
 });

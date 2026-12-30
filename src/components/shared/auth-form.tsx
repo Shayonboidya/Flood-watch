@@ -22,7 +22,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         r.push(homeFor("USER")); // Redirect handled by Better Auth session
       } else {
         await authClient.signUp.email({ email: v.email, password: v.password, name: v.name! });
-        r.push(homeFor("USER"));
+        r.push(`/verify-email?email=${encodeURIComponent(v.email)}`);
       }
     }
     catch { setErr("Something went wrong. Please try again."); }

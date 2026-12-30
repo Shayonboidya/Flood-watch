@@ -12,6 +12,6 @@ export async function getSession(): Promise<SessionUser | null> {
     id: session.user.id,
     name: session.user.name,
     email: session.user.email,
-    role: (session.user as any).role || "USER", // Map to Role type
+    role: ((session.user as any).role === "admin" ? "ADMIN" : "USER"), // Map to Role type
   };
 }
