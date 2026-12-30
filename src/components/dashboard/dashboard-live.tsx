@@ -99,22 +99,26 @@ export function DashboardLive({
   );
 
   useEffect(() => {
-    const cached = localStorage.getItem(DASHBOARD_CACHE_KEY);
-    if (cached) {
-      try {
-        const { summary: cachedSummary, history: cachedHistory } = JSON.parse(cached);
-        if (cachedSummary) {
-          setSummary(cachedSummary);
-          setHistory(cachedHistory ?? []);
-          if (cachedSummary?.latest?.timestamp) {
-            setLastUpdated(new Date(cachedSummary.latest.timestamp).toLocaleTimeString());
+    const timeoutId = window.setTimeout(() => {
+      const cached = localStorage.getItem(DASHBOARD_CACHE_KEY);
+      if (cached) {
+        try {
+          const { summary: cachedSummary, history: cachedHistory } = JSON.parse(cached);
+          if (cachedSummary) {
+            setSummary(cachedSummary);
+            setHistory(cachedHistory ?? []);
+            if (cachedSummary?.latest?.timestamp) {
+              setLastUpdated(new Date(cachedSummary.latest.timestamp).toLocaleTimeString());
+            }
+            setIsOffline(true);
           }
-          setIsOffline(true);
+        } catch {
+          // ignore corrupt cache
         }
-      } catch {
-        // ignore corrupt cache
       }
-    }
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
