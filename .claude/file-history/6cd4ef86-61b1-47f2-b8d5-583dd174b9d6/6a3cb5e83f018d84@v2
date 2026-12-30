@@ -1,0 +1,40 @@
+export type UniversityId = "pstu" | (string & {});
+
+export interface DepartmentConfig {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameBn: string;
+}
+
+export interface FacultyConfig {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameBn: string;
+  degrees: string[];
+  departments: DepartmentConfig[];
+}
+
+export interface UniversityPalette {
+  primary: string;
+  secondary: string;
+  accentSoft: string;
+  ink: string;
+}
+
+export interface UniversityConfig {
+  id: UniversityId;
+  shortName: string;
+  nameEn: string;
+  nameBn: string;
+  mottoEn: string;
+  mottoBn: string;
+  locationEn: string;
+  locationBn: string;
+  established: string;
+  website: string;
+  crestUrl: string;
+  palette: UniversityPalette;
+  faculties: FacultyConfig[];
+}

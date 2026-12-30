@@ -1,0 +1,23 @@
+import type { UniversityConfig } from "@/domain/types/university";
+import { PSTU_FACULTIES } from "./faculties";
+
+export const PSTU_CONFIG: UniversityConfig = {
+  id: "pstu",
+  shortName: "PSTU",
+  nameEn: "Patuakhali Science and Technology University",
+  nameBn: "পটুয়াখালী বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়",
+  mottoEn: "Education, Research and Development",
+  mottoBn: "শিক্ষা, গবেষণা ও উন্নয়ন",
+  locationEn: "Dumki, Patuakhali-8602, Bangladesh",
+  locationBn: "দুমকি, পটুয়াখালী-৮৬০২, বাংলাদেশ",
+  established: "2000",
+  website: "https://www.pstu.ac.bd",
+  crestUrl: "/universities/pstu/crest.svg",
+  palette: {
+    primary: "#0B5D3B",
+    secondary: "#B8860B",
+    accentSoft: "#ECFDF5",
+    ink: "#0F172A",
+  },
+  faculties: PSTU_FACULTIES,
+};

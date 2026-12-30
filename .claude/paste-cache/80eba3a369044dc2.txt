@@ -1,0 +1,48 @@
+I am building a production-quality multi-university Academic Document & Cover Page Generator called "UniDoc Studio".
+
+Tech stack:
+- Next.js App Router
+- React
+- TypeScript
+- Tailwind CSS
+
+The first supported university will be Patuakhali Science and Technology University (PSTU), Bangladesh.
+
+The application will eventually support:
+- 20 academic document types
+- 3 design themes
+- 10 PSTU faculties
+- Reusable student and teacher profiles
+- Live document preview
+- Bengali and English typography
+- A4 and 16:9 document formats
+- High-quality PDF export using Playwright
+
+IMPORTANT: This is an existing Next.js project. Do not create a new project.
+
+YOUR TASK: Perform a complete read-only audit of the existing project.
+
+1. Inspect package.json and identify installed dependencies.
+2. Inspect the complete src/app structure.
+3. Identify whether Tailwind CSS is configured and which version is installed.
+4. Check TypeScript configuration.
+5. Identify existing UI libraries, icon libraries and fonts.
+6. Check existing components, layouts and global CSS.
+7. Identify potential configuration or architectural issues.
+8. Recommend a clean folder architecture for this application.
+9. Identify dependencies that are missing for the planned application.
+
+CONSTRAINTS:
+- Do not modify any files.
+- Do not install packages.
+- Do not delete or rename anything.
+- Do not generate implementation code yet.
+
+At the end, provide:
+- Current project status
+- Existing technology stack
+- Missing dependencies
+- Recommended architecture
+- A prioritized implementation plan
+
+Wait for my approval before making any changes.

@@ -1,0 +1,275 @@
+I have an existing Next.js project for **UniDoc Studio**, an Academic Document & Cover Page Generator.
+
+The application has already been developed. I now want to improve and refine the existing application. Do not rebuild the project from scratch.
+
+## Main Objectives
+
+There are three major improvements I want:
+
+1. Fix the logo upload functionality.
+2. Increase the number of available design themes to at least 10.
+3. Improve typography, colour palettes, and overall academic document design quality.
+
+## 1. Fix Logo Upload Functionality
+
+Currently, the logo upload feature is not working correctly. This is the highest-priority issue.
+
+First, inspect the existing logo upload implementation and identify the actual cause of the problem.
+
+Requirements:
+
+- Allow users to upload university logos.
+- Support PNG, JPG, JPEG, SVG and WEBP where safe and compatible.
+- Show an instant preview after selecting a logo.
+- Allow users to replace or remove an uploaded logo.
+- Preserve the uploaded logo when switching between themes.
+- Preserve the logo when navigating between document settings and preview.
+- Ensure the logo is correctly positioned and scaled in the final document.
+- Maintain the original aspect ratio.
+- Prevent oversized files and validate file types.
+- Display a useful error message when an upload fails.
+- Ensure the uploaded logo appears in the PDF export as well as the live preview.
+
+Check whether the current implementation uses local state, Zustand, localStorage, or another storage method.
+
+If uploaded images are stored as Base64 or data URLs, check browser storage limitations. Implement a suitable solution without unnecessarily introducing a backend.
+
+Do not just redesign the upload button. Fix the actual upload, preview, persistence, and rendering workflow.
+
+## 2. Create At Least 10 Professional Themes
+
+I want at least 10 visually distinct academic document themes.
+
+All themes must look professional and appropriate for university-level assignments, reports, research papers, projects and thesis documents.
+
+Avoid overly colourful designs, gradients, neon colours, excessive decorations and unnecessary graphical elements.
+
+Create these themes:
+
+1. Classic Academic
+   - Traditional university document appearance.
+   - Serif typography.
+   - Formal alignment and balanced spacing.
+
+2. Modern Minimal
+   - Clean and simple layout.
+   - Minimal decoration.
+   - Excellent readability.
+
+3. Premium Professional
+   - Elegant typography.
+   - Refined borders and subtle accents.
+   - Professional institutional appearance.
+
+4. Oxford Classic
+   - Traditional academic typography.
+   - Formal title hierarchy.
+   - Classic academic layout.
+
+5. Cambridge Formal
+   - Structured layout.
+   - Elegant serif typography.
+   - Subtle institutional styling.
+
+6. Harvard Research
+   - Research-oriented appearance.
+   - Strong title hierarchy.
+   - Clean academic formatting.
+
+7. Swiss Minimal
+   - Grid-based alignment.
+   - Modern sans-serif typography.
+   - Precise spacing.
+
+8. Corporate Academic
+   - Professional report appearance.
+   - Strong typography and structured sections.
+   - Suitable for projects and industrial training reports.
+
+9. Elegant Monochrome
+   - Black, white and grey palette.
+   - Strong typographic hierarchy.
+   - No unnecessary colour.
+
+10. Nordic Academic
+    - Minimal Scandinavian-inspired layout.
+    - Muted navy, grey and off-white accents.
+    - Clean typography.
+
+### Theme Customization
+
+Each theme must have its own:
+
+- Font family combination.
+- Heading typography.
+- Body typography.
+- Font weight.
+- Title size.
+- Heading size.
+- Body text size.
+- Line height.
+- Letter spacing.
+- Border style.
+- Border thickness.
+- Accent colour.
+- Text colour.
+- Background colour.
+- Section spacing.
+- Logo placement and sizing rules.
+
+Important: Themes should look genuinely different, not simply change the primary colour.
+
+## 3. Professional University-Level Colour System
+
+Use restrained, academic colour palettes.
+
+Preferred colour families:
+
+- Navy blue
+- Deep blue
+- Charcoal
+- Slate grey
+- Forest green
+- Burgundy
+- Dark maroon
+- Muted teal
+- Black and white
+- Warm grey
+
+Use colours carefully.
+
+Rules:
+
+- Main document text should generally remain black or near-black.
+- Use accent colours only for headings, thin borders, separators or small design details.
+- Avoid bright red, bright yellow, neon green and excessive saturation.
+- Avoid large coloured backgrounds.
+- Ensure excellent print readability in black-and-white mode.
+- Provide a monochrome option for every theme.
+
+## 4. Typography and Font Options
+
+Improve the typography system.
+
+Support separate font settings for:
+
+- University name
+- Document title
+- Student information
+- Teacher information
+- Section headings
+- Body text
+- Footer and page numbers
+
+Include suitable font options:
+
+English:
+- Times New Roman
+- Georgia
+- Garamond
+- Inter
+- Arial
+- Source Serif
+- Libre Baskerville
+
+Bengali:
+- Noto Sans Bengali
+- Hind Siliguri
+- Kalpurush
+
+Use locally available fonts where possible. Do not assume every font is installed on the user's computer.
+
+Ensure Bengali text renders correctly in live previews and exported PDFs.
+
+## 5. Theme Selection UI
+
+Improve the theme selection interface.
+
+Requirements:
+
+- Display all 10+ themes as selectable cards.
+- Show a miniature visual preview of each theme.
+- Display the theme name and a short description.
+- Clearly indicate the currently selected theme.
+- Switching themes should immediately update the document preview.
+- Switching themes must not erase user-entered information or uploaded logos.
+- Keep the interface clean, modern and easy to navigate.
+
+## 6. Document Preview Consistency
+
+All themes must work with the existing document types.
+
+Ensure:
+
+- The live preview and PDF output use the same design configuration.
+- University logos appear correctly.
+- Bengali and English text remain readable.
+- Long university names and document titles do not break the layout.
+- Student and teacher information remain properly aligned.
+- A4 document dimensions and existing academic formatting settings are preserved.
+
+Do not break existing document templates or their functionality.
+
+## 7. Technical and Code Quality Requirements
+
+Before changing anything:
+
+1. Inspect the existing implementation.
+2. Identify the components responsible for logo uploads, theme configuration, theme selection and document rendering.
+3. Understand the existing state management and data persistence.
+4. Identify potential regressions.
+
+Then implement the changes using the existing architecture.
+
+Additional requirements:
+
+- Use reusable components.
+- Keep theme configurations centralized.
+- Avoid duplicated theme-specific rendering code.
+- Use TypeScript types for theme configurations.
+- Keep existing dependencies unless a new dependency is genuinely necessary.
+- Do not unnecessarily rewrite unrelated components.
+- Maintain responsive UI.
+- Do not remove existing functionality.
+
+## 8. Testing and Final Verification
+
+After implementation, verify:
+
+- Logo upload works.
+- Logo replacement works.
+- Logo removal works.
+- Logo remains after changing themes.
+- All 10 themes render correctly.
+- Theme switching does not erase document information.
+- Bengali typography works.
+- English typography works.
+- A4 preview remains correct.
+- PDF export preserves the selected theme and logo.
+- Existing document types continue working.
+
+Run the project's available lint, type-check and build commands. Fix any errors introduced by your changes.
+
+## Working Instructions
+
+Work in phases:
+
+Phase 1: Audit the existing logo and theme implementation.
+
+Phase 2: Fix the logo upload functionality completely.
+
+Phase 3: Implement the centralized 10+ theme system.
+
+Phase 4: Improve theme selection UI and typography.
+
+Phase 5: Test preview, persistence and PDF export.
+
+After each phase, explain:
+- What you changed.
+- Which files you modified.
+- What I should test manually.
+- Whether there are any remaining issues.
+
+Do not stop after only providing recommendations. Implement the changes in the existing project.
+
+**Important:** Preserve the existing application architecture and all working functionality. Prioritize fixing the logo upload issue before moving to theme improvements.

@@ -1,0 +1,131 @@
+import type { ThemeId } from "@/domain/types/document";
+import type { DocumentPayload } from "@/domain/types/payload";
+import type { UniversityConfig } from "@/domain/types/university";
+import { cn } from "@/lib/utils";
+import { DOC_LABELS, formatValueDigits, pickLabel } from "../labels";
+
+interface SubmissionPartiesProps {
+  payload: DocumentPayload;
+  university: UniversityConfig;
+  theme: ThemeId;
+  compact?: boolean;
+  supervisorMode?: boolean;
+}
+
+export function SubmissionParties({
+  payload,
+  university,
+  theme,
+  compact = false,
+  supervisorMode = false,
+}: SubmissionPartiesProps) {
+  const { language, useBengaliDigits } = payload;
+  const isMinimal = theme === "minimal-monograph";
+  const isModern = theme === "modern-editorial";
+  const accent = isMinimal ? "#0F172A" : university.palette.primary;
+  const softBg = isMinimal ? "#F8FAFC" : university.palette.accentSoft;
+
+  const fmt = (val: string) => formatValueDigits(val, language, useBengaliDigits);
+
+  const studentRows = [
+    { label: pickLabel(DOC_LABELS.studentName, language), value: payload.studentName, bold: true },
+    { label: pickLabel(DOC_LABELS.studentId, language), value: fmt(payload.studentId) },
+    { label: pickLabel(DOC_LABELS.regNo, language), value: fmt(payload.registrationNo) },
+    { label: pickLabel(DOC_LABELS.session, language), value: fmt(payload.session) },
+    {
+      label: pickLabel(DOC_LABELS.levelSemester, language),
+      value: [fmt(payload.level), fmt(payload.semester)].filter(Boolean).join(" • "),
+    },
+    ...(payload.hallName
+      ? [{ label: pickLabel(DOC_LABELS.hall, language), value: payload.hallName }]
+      : []),
+  ].filter((row) => row.value.trim().length > 0);
+
+  const submittedToHeading = supervisorMode
+    ? pickLabel(DOC_LABELS.supervisedBy, language)
+    : pickLabel(DOC_LABELS.submittedTo, language);
+
+  return (
+    <div className={cn("grid grid-cols-2", compact ? "gap-4" : "gap-6")}>
+      {/* Submitted By */}
+      <section
+        className={cn(
+          "rounded-lg p-4",
+          isModern ? "border border-slate-200" : "border",
+          compact ? "p-3.5" : "p-5"
+        )}
+        style={{
+          borderColor: isMinimal ? "#CBD5E1" : `${accent}33`,
+          backgroundColor: isModern ? softBg : "#FFFFFF",
+        }}
+      >
+        <h3
+          className="mb-2.5 border-b pb-1.5 text-[11px] font-bold uppercase tracking-wider"
+          style={{ color: accent, borderColor: `${accent}30` }}
+        >
+          {pickLabel(DOC_LABELS.submittedBy, language)}
+        </h3>
+        <dl className="space-y-1.5 text-[12px] leading-snug text-slate-800">
+          {studentRows.map((row) => (
+            <div key={row.label} className="flex flex-col">
+              <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                {row.label}
+              </dt>
+              <dd className={cn(row.bold ? "text-[13.5px] font-bold text-slate-950" : "font-medium")}>
+                {row.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Submitted To / Supervised By */}
+      <section
+        className={cn(
+          "rounded-lg p-4 flex flex-col justify-between",
+          isModern ? "border border-slate-200" : "border",
+          compact ? "p-3.5" : "p-5"
+        )}
+        style={{
+          borderColor: isMinimal ? "#CBD5E1" : `${accent}33`,
+          backgroundColor: isModern ? "#F8FAFC" : "#FFFFFF",
+        }}
+      >
+        <div>
+          <h3
+            className="mb-2.5 border-b pb-1.5 text-[11px] font-bold uppercase tracking-wider"
+            style={{ color: accent, borderColor: `${accent}30` }}
+          >
+            {submittedToHeading}
+          </h3>
+          <div className="space-y-1 text-[12.5px] leading-snug text-slate-800">
+            <p className="text-[14px] font-bold text-slate-950">
+              {payload.teacherName || "Course Instructor"}
+            </p>
+            {payload.teacherDesignation && (
+              <p className="font-medium text-slate-700">{payload.teacherDesignation}</p>
+            )}
+            {payload.teacherDepartment && (
+              <p className="text-[11.5px] text-slate-600">{payload.teacherDepartment}</p>
+            )}
+            <p className="text-[11px] font-medium text-slate-500">
+              {language === "bn" ? university.nameBn : university.nameEn}
+            </p>
+          </div>
+        </div>
+
+        {supervisorMode && payload.coSupervisorName.trim() && (
+          <div className="mt-3 border-t border-slate-200 pt-2.5 text-[11.5px]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              {pickLabel(DOC_LABELS.coSupervisor, language)}
+            </p>
+            <p className="font-semibold text-slate-900">{payload.coSupervisorName}</p>
+            {payload.coSupervisorDesignation && (
+              <p className="text-slate-600">{payload.coSupervisorDesignation}</p>
+            )}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

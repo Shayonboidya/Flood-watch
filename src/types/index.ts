@@ -15,7 +15,6 @@ export interface SensorReading {
   sensorStatuses: Record<"waterLevel" | "temperature" | "humidity" | "rain", SensorStatus>;
 }
 export interface DashboardSummary {
-  isDemo: boolean;
   latest: SensorReading | null;
   risk: { level: RiskLevel; reason: string; evaluatedAt: string }; // computed by backend
   device: { deviceId: string; name: string; online: boolean; lastHeartbeat: string; firmwareVersion: string };

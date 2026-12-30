@@ -102,6 +102,7 @@ export async function POST(request: NextRequest) {
       typeof rainDetected !== "boolean" ||
       typeof rainValue !== "number" ||
       !Number.isFinite(rainValue) ||
+      typeof status !== "string" ||
       !["NORMAL", "WARNING", "DANGER", "SENSOR_ERROR"].includes(status)
     ) {
       return NextResponse.json(
@@ -119,7 +120,7 @@ export async function POST(request: NextRequest) {
       humidity,
       rainDetected,
       rainValue,
-      status,
+      status: status as "NORMAL" | "WARNING" | "DANGER" | "SENSOR_ERROR",
     });
 
     return NextResponse.json(
@@ -132,6 +133,14 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("Sensor POST API Error:", error);
+
+    if (error instanceof Error) {
+      console.error("Error name:", error.name);
+      console.error("Error message:", error.message);
+      console.error("Error stack:", error.stack);
+    } else {
+      console.error("Unknown error:", error);
+    }
 
     return NextResponse.json(
       {

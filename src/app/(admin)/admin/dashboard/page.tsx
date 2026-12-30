@@ -16,9 +16,10 @@ export default async function AdminOverview() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           icon={Waves}
-          label="Estimated water level"
-          value={r.waterLevelCm ?? "Not calibrated"}
-          unit={r.waterLevelCm === null ? undefined : "cm"}
+          label="Water distance"
+          value={r.distanceCm.toFixed(1)}
+          unit="cm"
+          note="From sensor, uncalibrated"
         />
         <StatCard icon={Thermometer} label="Temperature" value={r.temperature} unit="°C" note={`Updated ${ago}`} />
         <StatCard icon={Droplets} label="Humidity" value={r.humidity} unit="%" note={`Updated ${ago}`} />
@@ -28,7 +29,7 @@ export default async function AdminOverview() {
         <StatCard icon={Users} label="Registered users" value={s.registeredUsers} />
         <StatCard icon={ShieldAlert} label="Active alerts" value={s.activeAlerts} />
       </div>
-      <Card><h2 className="mb-3 font-semibold">Water level, last 24 hours <span className="text-xs text-warn">DEMO DATA</span></h2><TrendChart data={hist} dataKey="waterLevelCm" label="Water level" unit="cm" /></Card>
+      <Card><h2 className="mb-3 font-semibold">Sensor distance, last 24 hours</h2><TrendChart data={hist} dataKey="distanceCm" label="Sensor distance" unit="cm" /></Card>
     </>
   );
 }

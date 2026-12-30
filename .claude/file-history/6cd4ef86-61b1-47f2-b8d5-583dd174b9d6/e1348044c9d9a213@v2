@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --accent: #0b5d3b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+
+  --font-sans: var(--font-ui-sans), var(--font-bengali-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-academic-serif), var(--font-bengali-serif), Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: var(--font-academic-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-bengali-sans: var(--font-bengali-sans), "Noto Sans Bengali", sans-serif;
+  --font-bengali-serif: var(--font-bengali-serif), "Noto Serif Bengali", serif;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Isolated paper surface for academic document rendering (immune to UI theme changes) */
+.document-paper {
+  background-color: #ffffff;
+  color: #111827;
+  color-scheme: light;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.font-doc-sans {
+  font-family: var(--font-ui-sans), var(--font-bengali-sans), ui-sans-serif, sans-serif;
+}
+
+.font-doc-serif {
+  font-family: var(--font-academic-serif), var(--font-bengali-serif), Georgia, serif;
+}
+
+.font-doc-bengali-sans {
+  font-family: var(--font-bengali-sans), var(--font-ui-sans), sans-serif;
+}
+
+.font-doc-bengali-serif {
+  font-family: var(--font-bengali-serif), var(--font-academic-serif), serif;
+}
+
+/* Subtle workspace grid pattern for preview stage */
+.studio-canvas-bg {
+  background-color: #e2e8f0;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Print & Playwright PDF isolation */
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .document-paper {
+    box-shadow: none !important;
+    margin: 0 !important;
+    break-inside: avoid;
+  }
+}

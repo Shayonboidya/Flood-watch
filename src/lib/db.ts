@@ -8,19 +8,31 @@ if (!MONGODB_URI) {
 }
 
 const globalForMongoose = globalThis as typeof globalThis & {
-  mongooseConnection?: typeof mongoose;
+  mongooseConnection?: Promise<typeof mongoose>;
 };
 
+let cached = globalForMongoose.mongooseConnection;
+
 export async function connectDB() {
-  if (globalForMongoose.mongooseConnection) {
-    return globalForMongoose.mongooseConnection;
+  if (cached) {
+    return cached;
   }
 
-  const connection = await mongoose.connect(MONGODB_URI as string);
+  console.log("[DB] Starting connection...");
 
-  globalForMongoose.mongooseConnection = connection;
+  cached = mongoose.connect(MONGODB_URI as string, {
+    serverSelectionTimeoutMS: 10000,
+  });
 
-  console.log("MongoDB Connected Successfully!");
-
-  return connection;
+  try {
+    const connection = await cached;
+    console.log("[DB] Connected!");
+    console.log("[DB] Database:", connection.connection.name);
+    globalForMongoose.mongooseConnection = cached;
+    return connection;
+  } catch (error) {
+    console.error("[DB] CONNECTION ERROR:", error);
+    cached = undefined;
+    throw error;
+  }
 }

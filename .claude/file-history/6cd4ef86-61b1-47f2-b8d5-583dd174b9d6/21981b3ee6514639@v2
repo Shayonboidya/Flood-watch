@@ -1,0 +1,159 @@
+import type { DocumentTypeId } from "@/domain/types/document";
+import type { DocumentPayload } from "@/domain/types/payload";
+import type { StudentProfile, TeacherProfile } from "@/domain/types/profile";
+
+export const DEFAULT_STUDENT_PROFILE: StudentProfile = {
+  id: "student_pstu_default",
+  label: "PSTU CSE Student (Sample)",
+  nameEn: "Md. Tanvir Hasan",
+  nameBn: "মোঃ তানভীর হাসান",
+  studentId: "2002045",
+  registrationNo: "09412",
+  session: "2020-21",
+  semester: "7th Semester",
+  level: "Level 4",
+  facultyId: "cse",
+  departmentName: "Department of Computer and Information Technology",
+  hallName: "Sher-e-Bangla Hall-1",
+  email: "tanvir.cse@pstu.ac.bd",
+  phone: "+880 1700-000000",
+  updatedAt: "2026-12-01T00:00:00.000Z",
+};
+
+export const DEFAULT_TEACHER_PROFILE: TeacherProfile = {
+  id: "teacher_pstu_default",
+  label: "PSTU Supervisor (Sample)",
+  nameEn: "Dr. Md. Samsuzzaman",
+  nameBn: "ড. মোঃ সামসুজ্জামান",
+  designation: "Professor",
+  designationBn: "অধ্যাপক",
+  departmentName: "Department of Computer and Information Technology",
+  facultyId: "cse",
+  universityName: "Patuakhali Science and Technology University",
+  email: "faculty@pstu.ac.bd",
+  updatedAt: "2026-12-01T00:00:00.000Z",
+};
+
+export const DEFAULT_DOCUMENT_PAYLOAD: DocumentPayload = {
+  universityId: "pstu",
+  facultyId: "cse",
+  customFacultyName: "",
+  departmentName: "Department of Computer and Information Technology",
+  degreeProgram: "B.Sc. (Engg.) in CSE",
+  documentType: "assignment-cover",
+  theme: "classic-institutional",
+  format: "a4",
+  language: "en",
+
+  courseCode: "CIT-411",
+  courseTitle: "Software Engineering and System Design",
+  title: "Architectural Design Patterns in Distributed Academic Platforms",
+  subtitle: "A Comparative Study of Clean Modularity, Caching, and Document Pipelines",
+  assignmentNo: "Assignment - 02",
+
+  experimentNo: "Experiment - 03",
+  experimentName: "Performance Benchmarking of Relational Indexing Strategies",
+  experimentDate: "2026-12-20",
+  groupNo: "Group - B1",
+
+  researchType: "Undergraduate Thesis",
+  organizationName: "Bangladesh Agricultural Research Institute (BARI)",
+  organizationAddress: "Gazipur-1701, Bangladesh",
+  fieldLocation: "Kuakata Coastal Belt, Patuakhali",
+  durationPeriod: "12 Weeks (September – December 2026)",
+
+  studentName: DEFAULT_STUDENT_PROFILE.nameEn,
+  studentId: DEFAULT_STUDENT_PROFILE.studentId,
+  registrationNo: DEFAULT_STUDENT_PROFILE.registrationNo,
+  session: DEFAULT_STUDENT_PROFILE.session,
+  semester: DEFAULT_STUDENT_PROFILE.semester,
+  level: DEFAULT_STUDENT_PROFILE.level,
+  hallName: DEFAULT_STUDENT_PROFILE.hallName,
+
+  teacherName: DEFAULT_TEACHER_PROFILE.nameEn,
+  teacherDesignation: DEFAULT_TEACHER_PROFILE.designation,
+  teacherDepartment: DEFAULT_TEACHER_PROFILE.departmentName,
+  coSupervisorName: "Md. Arifur Rahman",
+  coSupervisorDesignation: "Assistant Professor",
+
+  submissionDate: "2026-12-29",
+  academicYear: "2026",
+
+  bodyHeading: "Declaration of Originality",
+  bodyText:
+    "I hereby declare that the work presented in this academic document is the outcome of my original study and investigation carried out under the supervision of the faculty member named below. No part of this work has been submitted elsewhere for any degree or diploma.",
+  keywords: "Academic Systems, Precision Agriculture, Coastal Resilience, Software Architecture",
+  referenceNo: "PSTU/CSE/CIT/2026/118",
+  recipientLine: "All Level-4, Semester-I Students",
+  signatoryName: "Chairman",
+  signatoryTitle: "Department of Computer and Information Technology, PSTU",
+
+  tocEntries: [
+    { id: "toc-1", sectionNo: "1.1", title: "Introduction and Background", pageNo: "01" },
+    { id: "toc-2", sectionNo: "1.2", title: "Objectives and Scope of Study", pageNo: "04" },
+    { id: "toc-3", sectionNo: "2.1", title: "Literature Review", pageNo: "07" },
+    { id: "toc-4", sectionNo: "3.1", title: "Methodology and Experimental Setup", pageNo: "14" },
+    { id: "toc-5", sectionNo: "4.1", title: "Results, Analysis and Discussion", pageNo: "22" },
+    { id: "toc-6", sectionNo: "5.1", title: "Conclusion and Future Work", pageNo: "30" },
+    { id: "toc-7", sectionNo: "—", title: "References", pageNo: "33" },
+  ],
+
+  showCrest: true,
+  showWatermark: true,
+  showPageBorder: true,
+  useBengaliDigits: false,
+};
+
+export function getPresetOverridesForDocument(
+  docType: DocumentTypeId,
+  language: "en" | "bn" | "bilingual"
+): Partial<DocumentPayload> {
+  const isBn = language === "bn";
+
+  switch (docType) {
+    case "presentation-title-slide":
+      return {
+        format: "16:9",
+        title: isBn
+          ? "ডিজিটাল কৃষি ও উপকূলীয় তথ্য বিশ্লেষণ প্ল্যাটফর্ম"
+          : "Smart Coastal Agro-Analytics Using Remote Sensing",
+        subtitle: isBn
+          ? "সেমিনার উপস্থাপনা — ২০২৬"
+          : "Thesis Defense & Technical Seminar Presentation",
+      };
+    case "declaration-certificate":
+      return {
+        format: "a4",
+        bodyHeading: isBn ? "শিক্ষার্থীর ঘোষণাপত্র" : "Student's Declaration",
+        bodyText: isBn
+          ? "আমি এই মর্মে ঘোষণা করছি যে, এই গবেষণা অভিসন্দর্ভে উপস্থাপিত সকল তথ্য ও ফলাফল আমার নিজস্ব মৌলিক গবেষণার ফল এবং এটি অন্য কোনো ডিগ্রির জন্য পূর্বে জমা দেওয়া হয়নি।"
+          : "I hereby declare that this thesis/project work is an authentic record of my original research carried out under the guidance of my supervisor at Patuakhali Science and Technology University, and has not been submitted elsewhere for any degree.",
+      };
+    case "acknowledgement-page":
+      return {
+        format: "a4",
+        bodyHeading: isBn ? "কৃতজ্ঞতা স্বীকার" : "Acknowledgements",
+        bodyText: isBn
+          ? "সর্বপ্রথম মহান সৃষ্টিকর্তার প্রতি কৃতজ্ঞতা প্রকাশ করছি। এই গবেষণা ও প্রতিবেদন সম্পন্ন করতে আমার শ্রদ্ধেয় তত্ত্বাবধায়ক, বিভাগের সম্মানিত শিক্ষকবৃন্দ, সহপাঠী এবং পরিবারের সার্বিক সহযোগিতার জন্য আমি আন্তরিকভাবে কৃতজ্ঞ।"
+          : "First and foremost, I express my heartfelt gratitude to my honorable supervisor for their invaluable guidance, continuous encouragement, and constructive feedback throughout this work. I am also thankful to the faculty members of the department, my family, and classmates for their unwavering support.",
+      };
+    case "abstract-page":
+      return {
+        format: "a4",
+        bodyHeading: isBn ? "সারসংক্ষেপ" : "Abstract",
+        bodyText: isBn
+          ? "উপকূলীয় অঞ্চলের কৃষি ও পরিবেশগত তথ্য বিশ্লেষণে আধুনিক তথ্যপ্রযুক্তির ব্যবহার দিন দিন বৃদ্ধি পাচ্ছে। এই গবেষণায় একটি সমন্বিত তথ্য সংগ্রহ ও বিশ্লেষণ কাঠামো প্রস্তাব করা হয়েছে যা উচ্চতর নির্ভুলতা ও দ্রুত সিদ্ধান্ত গ্রহণে সহায়তা করে।"
+          : "This study investigates a modular academic and analytical framework designed to improve precision, reproducibility, and bilingual accessibility in university-level research documentation. Experimental evaluations demonstrate substantial improvements in consistency and formatting accuracy across multi-faculty academic workflows.",
+      };
+    case "academic-letterhead":
+      return {
+        format: "a4",
+        bodyHeading: isBn ? "জরুরি বিজ্ঞপ্তি: সেমিস্টার ফাইনাল ও প্রজেক্ট জমাদান" : "Notice: Semester Project & Assignment Submission Schedule",
+        bodyText: isBn
+          ? "সংশ্লিষ্ট সকল শিক্ষার্থীর অবগতির জন্য জানানো যাচ্ছে যে, ২০২৬ শিক্ষাবর্ষের চলমান সেমিস্টারের অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট এবং প্রজেক্ট প্রতিবেদন নির্ধারিত ফরম্যাটে আগামী ৩১ ডিসেম্বর ২০২৬ তারিখের মধ্যে বিভাগীয় দপ্তরে জমা দেওয়ার জন্য নির্দেশ প্রদান করা হলো।"
+          : "All concerned students of the current academic session are hereby informed that final assignments, laboratory reports, and project dossiers must be submitted to the departmental office in the prescribed format on or before 31 December 2026. Late submissions without prior approval from the course teacher will not be entertained.",
+      };
+    default:
+      return {};
+  }
+}

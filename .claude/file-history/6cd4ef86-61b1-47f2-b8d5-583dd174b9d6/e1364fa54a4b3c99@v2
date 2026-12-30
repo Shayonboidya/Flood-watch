@@ -1,0 +1,73 @@
+import fs from "node:fs";
+import { chromium, type Browser } from "playwright";
+
+declare global {
+  var __unidocPlaywrightBrowser: Promise<Browser> | undefined;
+}
+
+const SYSTEM_BROWSER_CANDIDATES = [
+  // Windows Edge / Chrome
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+  // macOS
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+  // Linux
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/usr/bin/google-chrome",
+];
+
+function resolveChromiumExecutable(): string | undefined {
+  const playwrightPath = chromium.executablePath();
+  if (playwrightPath && fs.existsSync(/*turbopackIgnore: true*/ playwrightPath)) {
+    return playwrightPath;
+  }
+
+  for (const candidate of SYSTEM_BROWSER_CANDIDATES) {
+    if (fs.existsSync(/*turbopackIgnore: true*/ candidate)) {
+      return candidate;
+    }
+  }
+
+  return undefined;
+}
+
+export async function getPdfBrowser(): Promise<Browser> {
+  if (globalThis.__unidocPlaywrightBrowser) {
+    const existing = await globalThis.__unidocPlaywrightBrowser;
+    if (existing.isConnected()) {
+      return existing;
+    }
+    globalThis.__unidocPlaywrightBrowser = undefined;
+  }
+
+  const executablePath = resolveChromiumExecutable();
+  if (!executablePath) {
+    throw new Error(
+      "PLAYWRIGHT_BROWSER_MISSING: Neither Playwright Chromium nor a local Chrome/Edge executable was found. Run `npx playwright install chromium` or use your browser's Print to PDF."
+    );
+  }
+
+  const browserPromise = chromium.launch({
+    executablePath,
+    headless: true,
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--font-render-hinting=none",
+    ],
+  });
+
+  globalThis.__unidocPlaywrightBrowser = browserPromise;
+
+  try {
+    return await browserPromise;
+  } catch (error) {
+    globalThis.__unidocPlaywrightBrowser = undefined;
+    throw error;
+  }
+}

@@ -1,0 +1,45 @@
+import {
+  EB_Garamond,
+  Inter,
+  JetBrains_Mono,
+  Noto_Sans_Bengali,
+  Noto_Serif_Bengali,
+} from "next/font/google";
+
+export const fontSans = Inter({
+  subsets: ["latin"],
+  variable: "--font-ui-sans",
+  display: "swap",
+});
+
+export const fontSerif = EB_Garamond({
+  subsets: ["latin"],
+  variable: "--font-academic-serif",
+  display: "swap",
+});
+
+export const fontMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-academic-mono",
+  display: "swap",
+});
+
+export const fontBengaliSans = Noto_Sans_Bengali({
+  subsets: ["bengali", "latin"],
+  variable: "--font-bengali-sans",
+  display: "swap",
+});
+
+export const fontBengaliSerif = Noto_Serif_Bengali({
+  subsets: ["bengali", "latin"],
+  variable: "--font-bengali-serif",
+  display: "swap",
+});
+
+export const fontVariablesClassName = [
+  fontSans.variable,
+  fontSerif.variable,
+  fontMono.variable,
+  fontBengaliSans.variable,
+  fontBengaliSerif.variable,
+].join(" ");

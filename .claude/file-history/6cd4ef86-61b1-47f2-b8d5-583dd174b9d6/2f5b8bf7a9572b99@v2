@@ -1,0 +1,53 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { DocumentCanvas, FORMAT_DIMENSIONS } from "@/components/document-renderer/DocumentCanvas";
+import { getRenderPayload } from "@/lib/pdf/render-store";
+
+async function PrintableDocument({
+  params,
+}: {
+  params: Promise<{ renderId: string }>;
+}) {
+  await connection();
+  const { renderId } = await params;
+  const payload = getRenderPayload(renderId);
+
+  if (!payload) {
+    notFound();
+  }
+
+  const dimensions = FORMAT_DIMENSIONS[payload.format];
+
+  return (
+    <>
+      <style>{`
+        @page {
+          size: ${dimensions.cssPage};
+          margin: 0;
+        }
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #ffffff !important;
+          width: ${dimensions.width}px;
+          height: ${dimensions.height}px;
+          overflow: hidden;
+        }
+      `}</style>
+      <main className="m-0 p-0 bg-white">
+        <DocumentCanvas payload={payload} />
+      </main>
+    </>
+  );
+}
+
+export default function PrintRenderPage({
+  params,
+}: PageProps<"/print/[renderId]">) {
+  return (
+    <Suspense fallback={<div className="p-8 text-sm text-slate-500">Preparing print sheet…</div>}>
+      <PrintableDocument params={params} />
+    </Suspense>
+  );
+}

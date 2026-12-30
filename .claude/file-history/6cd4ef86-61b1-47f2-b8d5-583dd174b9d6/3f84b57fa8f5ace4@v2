@@ -1,0 +1,127 @@
+"use client";
+
+import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  DocumentCanvas,
+  FORMAT_DIMENSIONS,
+} from "@/components/document-renderer/DocumentCanvas";
+import type { DocumentPayload } from "@/domain/types/payload";
+
+interface PreviewViewportProps {
+  payload: DocumentPayload;
+}
+
+export function PreviewViewport({ payload }: PreviewViewportProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [fitScale, setFitScale] = useState(0.65);
+  const [manualZoom, setManualZoom] = useState<number | null>(null);
+
+  const dims = FORMAT_DIMENSIONS[payload.format];
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      const paddingX = 48;
+      const paddingY = 64;
+      const availWidth = Math.max(280, el.clientWidth - paddingX);
+      const availHeight = Math.max(280, el.clientHeight - paddingY);
+      const scaleW = availWidth / dims.width;
+      const scaleH = availHeight / dims.height;
+      const next = Math.min(1, Math.max(0.28, Math.min(scaleW, scaleH)));
+      setFitScale(Number(next.toFixed(3)));
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [dims.width, dims.height]);
+
+  const activeScale = manualZoom ?? fitScale;
+  const scaledWidth = Math.round(dims.width * activeScale);
+  const scaledHeight = Math.round(dims.height * activeScale);
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* Preview Toolbar */}
+      <div className="no-print flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2 text-xs text-slate-600">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+            {payload.format === "a4" ? "A4 • 210 × 297 mm" : "16:9 • 1280 × 720 px"}
+          </span>
+          <span className="hidden sm:inline text-slate-400">|</span>
+          <span className="hidden sm:inline font-medium capitalize">
+            {payload.theme.replace("-", " ")}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() =>
+              setManualZoom((prev) =>
+                Math.max(0.3, Number(((prev ?? fitScale) - 0.1).toFixed(2)))
+              )
+            }
+            className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            title="Zoom out"
+          >
+            <ZoomOut className="h-3.5 w-3.5" />
+          </button>
+          <span className="w-12 text-center font-mono text-[11px] font-semibold text-slate-700">
+            {Math.round(activeScale * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              setManualZoom((prev) =>
+                Math.min(1.25, Number(((prev ?? fitScale) + 0.1).toFixed(2)))
+              )
+            }
+            className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            title="Zoom in"
+          >
+            <ZoomIn className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setManualZoom(null)}
+            className="ml-1 inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+            title="Fit to viewport"
+          >
+            <Maximize2 className="h-3 w-3" />
+            Fit
+          </button>
+        </div>
+      </div>
+
+      {/* Scaled Paper Stage */}
+      <div
+        ref={containerRef}
+        className="studio-canvas-bg flex-1 overflow-auto p-6 flex items-start justify-center"
+      >
+        <div
+          className="relative shrink-0 shadow-[0_20px_50px_rgba(15,23,42,0.16)] ring-1 ring-slate-900/10"
+          style={{
+            width: `${scaledWidth}px`,
+            height: `${scaledHeight}px`,
+          }}
+        >
+          <div
+            style={{
+              width: `${dims.width}px`,
+              height: `${dims.height}px`,
+              transform: `scale(${activeScale})`,
+              transformOrigin: "top left",
+            }}
+          >
+            <DocumentCanvas payload={payload} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,850 @@
+import { getDocumentTypeById } from "@/domain/documents/registry";
+import type { DocumentPayload } from "@/domain/types/payload";
+import { getFacultyById, getUniversityById } from "@/domain/universities/registry";
+import { cn } from "@/lib/utils";
+import { DOC_LABELS, formatDocDate, formatValueDigits, pickLabel } from "./labels";
+import { SubmissionParties } from "./shared/SubmissionParties";
+import { UniversityHeader } from "./shared/UniversityHeader";
+
+interface DocumentCanvasProps {
+  payload: DocumentPayload;
+  className?: string;
+}
+
+export const FORMAT_DIMENSIONS = {
+  a4: { width: 794, height: 1123, cssPage: "A4 portrait" },
+  "16:9": { width: 1280, height: 720, cssPage: "13.333in 7.5in" },
+} as const;
+
+export function DocumentCanvas({ payload, className }: DocumentCanvasProps) {
+  const university = getUniversityById(payload.universityId);
+  const faculty = getFacultyById(payload.universityId, payload.facultyId);
+  const docDef = getDocumentTypeById(payload.documentType);
+
+  const isWidescreen = payload.format === "16:9";
+  const isClassic = payload.theme === "classic-institutional";
+  const isModern = payload.theme === "modern-editorial";
+  const isMinimal = payload.theme === "minimal-monograph";
+
+  const primary = isMinimal ? "#0F172A" : university.palette.primary;
+  const secondary = isMinimal ? "#475569" : university.palette.secondary;
+  const softBg = isMinimal ? "#F8FAFC" : university.palette.accentSoft;
+
+  const lang = payload.language;
+  const fmt = (val: string) =>
+    formatValueDigits(val, lang, payload.useBengaliDigits);
+  const formattedDate = formatDocDate(
+    payload.submissionDate,
+    lang,
+    payload.useBengaliDigits
+  );
+  const formattedExpDate = formatDocDate(
+    payload.experimentDate,
+    lang,
+    payload.useBengaliDigits
+  );
+
+  const headingFontClass =
+    isClassic
+      ? lang === "bn"
+        ? "font-doc-bengali-serif"
+        : "font-doc-serif"
+      : lang === "bn"
+        ? "font-doc-bengali-sans"
+        : "font-doc-sans";
+
+  const bodyFontClass =
+    lang === "bn" ? "font-doc-bengali-sans" : "font-doc-sans";
+
+  const documentHeading =
+    lang === "bn"
+      ? docDef.documentHeadingBn
+      : lang === "bilingual"
+        ? `${docDef.documentHeadingEn} • ${docDef.documentHeadingBn}`
+        : docDef.documentHeadingEn;
+
+  const hasCourse = docDef.fieldGroups.includes("course");
+  const hasExperiment = docDef.fieldGroups.includes("experiment");
+  const hasOrganization = docDef.fieldGroups.includes("organization");
+  const hasResearch = docDef.fieldGroups.includes("research");
+
+  const dimensions = FORMAT_DIMENSIONS[payload.format];
+
+  return (
+    <article
+      data-format={payload.format}
+      data-theme={payload.theme}
+      className={cn(
+        "document-paper relative overflow-hidden flex flex-col justify-between select-none",
+        bodyFontClass,
+        className
+      )}
+      style={{
+        width: `${dimensions.width}px`,
+        height: `${dimensions.height}px`,
+      }}
+    >
+      {/* Optional Crest Watermark */}
+      {payload.showWatermark && payload.showCrest && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.045]"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={university.crestUrl}
+            alt=""
+            className={isWidescreen ? "h-95 w-95" : "h-110 w-110"}
+          />
+        </div>
+      )}
+
+      {/* Theme Page Framing */}
+      {payload.showPageBorder && isClassic && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-4.5 border-[3px]"
+            style={{ borderColor: primary }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-6.25 border"
+            style={{ borderColor: secondary }}
+          />
+        </>
+      )}
+
+      {payload.showPageBorder && isModern && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-3"
+            style={{ backgroundColor: primary }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-3 right-0 h-1.5"
+            style={{ backgroundColor: secondary }}
+          />
+        </>
+      )}
+
+      {payload.showPageBorder && isMinimal && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-5.5 border border-slate-300"
+        />
+      )}
+
+      {/* Main Content Container */}
+      <div
+        className={cn(
+          "relative z-10 flex h-full flex-col justify-between",
+          isWidescreen ? "px-14 py-9" : "px-14 py-12"
+        )}
+      >
+        {/* ======================== 1. PRESENTATION SLIDE ======================== */}
+        {docDef.templateFamily === "presentation-slide" && (
+          <>
+            <UniversityHeader
+              university={university}
+              faculty={faculty}
+              customFacultyName={payload.customFacultyName}
+              departmentName={payload.departmentName}
+              theme={payload.theme}
+              language={lang}
+              showCrest={payload.showCrest}
+              compact
+            />
+
+            <main className="my-auto flex flex-col justify-center py-4">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span
+                  className="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white"
+                  style={{ backgroundColor: primary }}
+                >
+                  {documentHeading}
+                </span>
+                {(payload.courseCode || payload.courseTitle) && (
+                  <span className="rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                    {[fmt(payload.courseCode), payload.courseTitle].filter(Boolean).join(" — ")}
+                  </span>
+                )}
+              </div>
+
+              <h2
+                className={cn(
+                  headingFontClass,
+                  "font-bold leading-tight text-slate-950",
+                  isWidescreen ? "text-[34px] max-w-4xl" : "text-[30px]"
+                )}
+              >
+                {payload.title || "Presentation Title"}
+              </h2>
+              {payload.subtitle && (
+                <p className="mt-2.5 max-w-3xl text-[15px] leading-relaxed text-slate-600">
+                  {payload.subtitle}
+                </p>
+              )}
+            </main>
+
+            <footer className="grid grid-cols-3 items-end gap-4 border-t border-slate-200 pt-4 text-[12px]">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  {pickLabel(DOC_LABELS.submittedBy, lang)}
+                </p>
+                <p className="font-bold text-slate-950 text-[13.5px]">{payload.studentName}</p>
+                <p className="text-slate-600">
+                  {pickLabel(DOC_LABELS.studentId, lang)}: {fmt(payload.studentId)} •{" "}
+                  {fmt(payload.session)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  {pickLabel(DOC_LABELS.supervisedBy, lang)}
+                </p>
+                <p className="font-bold text-slate-950 text-[13.5px]">{payload.teacherName}</p>
+                <p className="text-slate-600">{payload.teacherDesignation}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  {pickLabel(DOC_LABELS.date, lang)}
+                </p>
+                <p className="font-semibold text-slate-800">{formattedDate}</p>
+              </div>
+            </footer>
+          </>
+        )}
+
+        {/* ======================== 2. STANDARD COVER & THESIS FORMAL ======================== */}
+        {(docDef.templateFamily === "standard-cover" ||
+          docDef.templateFamily === "thesis-formal") && (
+          <>
+            <UniversityHeader
+              university={university}
+              faculty={faculty}
+              customFacultyName={payload.customFacultyName}
+              departmentName={payload.departmentName}
+              theme={payload.theme}
+              language={lang}
+              showCrest={payload.showCrest}
+              compact={isWidescreen}
+            />
+
+            <main
+              className={cn(
+                "flex flex-col items-center text-center",
+                isWidescreen ? "my-auto gap-3" : "my-auto gap-5"
+              )}
+            >
+              {/* Document Badge / Title Banner */}
+              <div className="flex flex-col items-center gap-1.5">
+                <div
+                  className={cn(
+                    "inline-block px-6 py-1.5 text-[13px] font-bold uppercase tracking-[0.18em]",
+                    isClassic
+                      ? "border-y-2"
+                      : isModern
+                        ? "rounded-full text-white"
+                        : "border border-slate-800"
+                  )}
+                  style={
+                    isModern
+                      ? { backgroundColor: primary }
+                      : { color: primary, borderColor: primary }
+                  }
+                >
+                  {documentHeading}
+                  {payload.documentType === "assignment-cover" &&
+                    payload.assignmentNo.trim() &&
+                    ` — ${fmt(payload.assignmentNo)}`}
+                </div>
+
+                {docDef.templateFamily === "thesis-formal" &&
+                  payload.degreeProgram && (
+                    <p className="mt-1 max-w-xl text-[12px] italic text-slate-600">
+                      {lang === "bn"
+                        ? `${payload.degreeProgram} ডিগ্রির আংশিক পূর্ণতার জন্য উপস্থাপিত`
+                        : `Submitted in partial fulfillment of the requirements for the degree of ${payload.degreeProgram}`}
+                    </p>
+                  )}
+              </div>
+
+              {/* Course Metadata Strip */}
+              {hasCourse && (payload.courseCode || payload.courseTitle) && (
+                <div
+                  className={cn(
+                    "w-full max-w-xl rounded-md px-5 py-2.5 text-[12.5px]",
+                    isModern ? "border border-slate-200" : "border"
+                  )}
+                  style={{
+                    backgroundColor: softBg,
+                    borderColor: isMinimal ? "#CBD5E1" : `${primary}30`,
+                  }}
+                >
+                  <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+                    {payload.courseCode && (
+                      <span>
+                        <strong className="text-slate-600 font-semibold">
+                          {pickLabel(DOC_LABELS.courseCode, lang)}:{" "}
+                        </strong>
+                        <span className="font-bold text-slate-950">
+                          {fmt(payload.courseCode)}
+                        </span>
+                      </span>
+                    )}
+                    {payload.courseTitle && (
+                      <span>
+                        <strong className="text-slate-600 font-semibold">
+                          {pickLabel(DOC_LABELS.courseTitle, lang)}:{" "}
+                        </strong>
+                        <span className="font-bold text-slate-950">
+                          {payload.courseTitle}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Primary Topic / Title Block */}
+              <div className="max-w-2xl space-y-2">
+                <h2
+                  className={cn(
+                    headingFontClass,
+                    "font-bold leading-snug text-slate-950",
+                    isWidescreen ? "text-[23px]" : "text-[25px]"
+                  )}
+                >
+                  {hasExperiment && payload.experimentName
+                    ? payload.experimentName
+                    : payload.title || "Academic Document Title"}
+                </h2>
+                {payload.subtitle && (
+                  <p className="text-[13.5px] leading-relaxed text-slate-600">
+                    {payload.subtitle}
+                  </p>
+                )}
+              </div>
+
+              {/* Experiment or Organization / Field Details */}
+              {hasExperiment && (
+                <div className="grid w-full max-w-xl grid-cols-3 gap-3 rounded-md border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-left text-[11.5px]">
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase text-slate-500">
+                      {pickLabel(DOC_LABELS.experimentNo, lang)}
+                    </span>
+                    <span className="font-bold text-slate-900">
+                      {fmt(payload.experimentNo || "01")}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase text-slate-500">
+                      {pickLabel(DOC_LABELS.experimentDate, lang)}
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {formattedExpDate || "—"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase text-slate-500">
+                      {pickLabel(DOC_LABELS.groupNo, lang)}
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {fmt(payload.groupNo || "—")}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {hasOrganization && (payload.organizationName || payload.fieldLocation) && (
+                <div className="grid w-full max-w-xl grid-cols-2 gap-3 rounded-md border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-left text-[11.5px]">
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase text-slate-500">
+                      {payload.documentType === "field-trip-report-cover"
+                        ? pickLabel(DOC_LABELS.fieldLocation, lang)
+                        : pickLabel(DOC_LABELS.organization, lang)}
+                    </span>
+                    <span className="font-bold text-slate-900">
+                      {payload.documentType === "field-trip-report-cover"
+                        ? payload.fieldLocation || payload.organizationName
+                        : payload.organizationName}
+                    </span>
+                    {payload.organizationAddress && (
+                      <span className="block text-[10.5px] text-slate-600">
+                        {payload.organizationAddress}
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-semibold uppercase text-slate-500">
+                      {pickLabel(DOC_LABELS.duration, lang)}
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {fmt(payload.durationPeriod || "—")}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {hasResearch && payload.researchType && (
+                <p className="text-[11.5px] font-semibold uppercase tracking-widest text-slate-500">
+                  {payload.researchType}
+                </p>
+              )}
+            </main>
+
+            <div className={cn("space-y-4", isWidescreen && "space-y-2.5")}>
+              <SubmissionParties
+                payload={payload}
+                university={university}
+                theme={payload.theme}
+                compact={isWidescreen}
+                supervisorMode={docDef.templateFamily === "thesis-formal"}
+              />
+
+              <footer
+                className="flex items-center justify-between border-t pt-2.5 text-[11.5px] font-medium text-slate-600"
+                style={{ borderColor: isMinimal ? "#CBD5E1" : `${primary}30` }}
+              >
+                <span>
+                  {pickLabel(DOC_LABELS.submissionDate, lang)}:{" "}
+                  <strong className="text-slate-900">{formattedDate || "—"}</strong>
+                </span>
+                <span>
+                  {university.shortName} • {fmt(payload.academicYear || "2026")}
+                </span>
+              </footer>
+            </div>
+          </>
+        )}
+
+        {/* ======================== 3. DECLARATION & CERTIFICATE ======================== */}
+        {docDef.templateFamily === "declaration-sheet" && (
+          <>
+            <UniversityHeader
+              university={university}
+              faculty={faculty}
+              customFacultyName={payload.customFacultyName}
+              departmentName={payload.departmentName}
+              theme={payload.theme}
+              language={lang}
+              showCrest={payload.showCrest}
+              compact
+            />
+
+            <main className="my-auto space-y-7">
+              <div className="text-center">
+                <h2
+                  className={cn(
+                    headingFontClass,
+                    "text-[22px] font-bold uppercase tracking-wide"
+                  )}
+                  style={{ color: primary }}
+                >
+                  {documentHeading}
+                </h2>
+                {payload.title && (
+                  <p className="mt-1.5 text-[13px] font-semibold text-slate-700">
+                    “{payload.title}”
+                  </p>
+                )}
+              </div>
+
+              <section className="space-y-3 rounded-lg border border-slate-200 p-5">
+                <h3 className="text-[13px] font-bold uppercase tracking-wider text-slate-900">
+                  {payload.bodyHeading ||
+                    (lang === "bn" ? "শিক্ষার্থীর ঘোষণাপত্র" : "Student's Declaration")}
+                </h3>
+                <p className="text-[13px] leading-7 text-slate-700 text-justify">
+                  {payload.bodyText}
+                </p>
+                <div className="pt-8 flex justify-between items-end text-[12px]">
+                  <div>
+                    <p className="font-bold text-slate-950">{payload.studentName}</p>
+                    <p className="text-slate-600">
+                      {pickLabel(DOC_LABELS.studentId, lang)}: {fmt(payload.studentId)}
+                    </p>
+                    <p className="text-slate-600">
+                      {pickLabel(DOC_LABELS.session, lang)}: {fmt(payload.session)}
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <div className="w-48 border-t border-slate-800 pt-1.5 font-semibold text-slate-800">
+                      {pickLabel(DOC_LABELS.studentSignature, lang)}
+                    </div>
+                    <p className="text-[10.5px] text-slate-500">{formattedDate}</p>
+                  </div>
+                </div>
+              </section>
+
+              <section className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-5">
+                <h3 className="text-[13px] font-bold uppercase tracking-wider text-slate-900">
+                  {lang === "bn"
+                    ? "তত্ত্বাবধায়কের প্রত্যয়নপত্র"
+                    : "Supervisor's Certificate"}
+                </h3>
+                <p className="text-[13px] leading-7 text-slate-700 text-justify">
+                  {lang === "bn"
+                    ? `এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${payload.studentName} (আইডি: ${fmt(payload.studentId)}) আমার প্রত্যক্ষ তত্ত্বাবধানে এই গবেষণা/প্রকল্প কর্মটি সম্পন্ন করেছে এবং এটি পরীক্ষণের জন্য উপস্থাপনের উপযোগী।`
+                    : `This is to certify that the work entitled "${payload.title}" has been carried out by ${payload.studentName} (ID: ${fmt(payload.studentId)}) under my direct supervision and guidance, and is approved for academic submission.`}
+                </p>
+                <div className="pt-8 flex justify-between items-end text-[12px]">
+                  <div>
+                    <p className="font-bold text-slate-950">{payload.teacherName}</p>
+                    <p className="text-slate-700">{payload.teacherDesignation}</p>
+                    <p className="text-[11px] text-slate-600">{payload.teacherDepartment}</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="w-48 border-t border-slate-800 pt-1.5 font-semibold text-slate-800">
+                      {pickLabel(DOC_LABELS.supervisorSignature, lang)}
+                    </div>
+                    <p className="text-[10.5px] text-slate-500">{formattedDate}</p>
+                  </div>
+                </div>
+              </section>
+            </main>
+
+            <footer className="text-center text-[11px] text-slate-500">
+              {university.nameEn} • {university.locationEn}
+            </footer>
+          </>
+        )}
+
+        {/* ======================== 4. PROSE SECTION (ABSTRACT / ACKNOWLEDGEMENT) ======================== */}
+        {docDef.templateFamily === "prose-section" && (
+          <>
+            <UniversityHeader
+              university={university}
+              faculty={faculty}
+              customFacultyName={payload.customFacultyName}
+              departmentName={payload.departmentName}
+              theme={payload.theme}
+              language={lang}
+              showCrest={payload.showCrest}
+              compact
+            />
+
+            <main className="my-auto space-y-6">
+              <div className="border-b pb-3 text-center" style={{ borderColor: `${primary}33` }}>
+                <h2
+                  className={cn(
+                    headingFontClass,
+                    "text-[23px] font-bold uppercase tracking-wider"
+                  )}
+                  style={{ color: primary }}
+                >
+                  {payload.bodyHeading || documentHeading}
+                </h2>
+                {payload.title && (
+                  <p className="mt-1.5 text-[13.5px] font-semibold text-slate-700">
+                    {payload.title}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-4 text-[13.5px] leading-8 text-slate-800 text-justify whitespace-pre-line">
+                {payload.bodyText}
+              </div>
+
+              {payload.documentType === "abstract-page" && payload.keywords.trim() && (
+                <div
+                  className="rounded-md border px-4 py-3 text-[12.5px]"
+                  style={{ backgroundColor: softBg, borderColor: `${primary}30` }}
+                >
+                  <strong className="uppercase tracking-wide" style={{ color: primary }}>
+                    {pickLabel(DOC_LABELS.keywords, lang)}:{" "}
+                  </strong>
+                  <span className="text-slate-800">{payload.keywords}</span>
+                </div>
+              )}
+            </main>
+
+            <footer className="flex items-end justify-between border-t border-slate-200 pt-4 text-[12px]">
+              <div>
+                <p className="font-bold text-slate-950">{payload.studentName}</p>
+                <p className="text-slate-600">
+                  {pickLabel(DOC_LABELS.studentId, lang)}: {fmt(payload.studentId)} •{" "}
+                  {payload.departmentName}
+                </p>
+              </div>
+              <p className="text-slate-500">{formattedDate}</p>
+            </footer>
+          </>
+        )}
+
+        {/* ======================== 5. TABLE OF CONTENTS ======================== */}
+        {docDef.templateFamily === "toc-sheet" && (
+          <>
+            <UniversityHeader
+              university={university}
+              faculty={faculty}
+              customFacultyName={payload.customFacultyName}
+              departmentName={payload.departmentName}
+              theme={payload.theme}
+              language={lang}
+              showCrest={payload.showCrest}
+              compact
+            />
+
+            <main className="my-auto space-y-5">
+              <div className="border-b-2 pb-2.5 text-center" style={{ borderColor: primary }}>
+                <h2
+                  className={cn(
+                    headingFontClass,
+                    "text-[22px] font-bold uppercase tracking-widest"
+                  )}
+                  style={{ color: primary }}
+                >
+                  {documentHeading}
+                </h2>
+                {payload.title && (
+                  <p className="mt-1 text-[12.5px] font-medium text-slate-600">
+                    {payload.title}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex justify-between border-b border-slate-300 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span>
+                  {pickLabel(DOC_LABELS.section, lang)} /{" "}
+                  {pickLabel(DOC_LABELS.topicTitle, lang)}
+                </span>
+                <span>{pickLabel(DOC_LABELS.pageNo, lang)}</span>
+              </div>
+
+              <ul className="space-y-3">
+                {payload.tocEntries.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="flex items-baseline gap-2 text-[13px] text-slate-900"
+                  >
+                    <span className="w-12 shrink-0 font-mono text-[12px] font-semibold text-slate-600">
+                      {fmt(entry.sectionNo)}
+                    </span>
+                    <span className="font-medium">{entry.title}</span>
+                    <span className="flex-1 border-b border-dotted border-slate-400 mx-1" />
+                    <span className="w-10 shrink-0 text-right font-mono text-[12px] font-bold">
+                      {fmt(entry.pageNo)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </main>
+
+            <footer className="flex justify-between border-t border-slate-200 pt-3 text-[11px] text-slate-500">
+              <span>{payload.studentName}</span>
+              <span>{university.shortName}</span>
+            </footer>
+          </>
+        )}
+
+        {/* ======================== 6. SUBMISSION & EVALUATION RUBRICS SLIP ======================== */}
+        {docDef.templateFamily === "rubrics-slip" && (
+          <>
+            <UniversityHeader
+              university={university}
+              faculty={faculty}
+              customFacultyName={payload.customFacultyName}
+              departmentName={payload.departmentName}
+              theme={payload.theme}
+              language={lang}
+              showCrest={payload.showCrest}
+              compact
+            />
+
+            <main className="my-auto space-y-5">
+              <div className="text-center">
+                <h2
+                  className={cn(
+                    headingFontClass,
+                    "text-[19px] font-bold uppercase tracking-wider"
+                  )}
+                  style={{ color: primary }}
+                >
+                  {documentHeading}
+                </h2>
+                <p className="mt-1 text-[13px] font-semibold text-slate-800">
+                  {[fmt(payload.courseCode), payload.courseTitle].filter(Boolean).join(" — ")}
+                </p>
+                {payload.title && (
+                  <p className="text-[12.5px] text-slate-600">{payload.title}</p>
+                )}
+              </div>
+
+              <SubmissionParties
+                payload={payload}
+                university={university}
+                theme={payload.theme}
+                compact
+              />
+
+              {/* Rubrics Assessment Table */}
+              <div className="overflow-hidden rounded-lg border border-slate-300">
+                <table className="w-full border-collapse text-[11.5px]">
+                  <thead>
+                    <tr style={{ backgroundColor: softBg, color: primary }}>
+                      <th className="border-b border-r border-slate-300 px-3 py-2 text-left font-bold">
+                        {lang === "bn" ? "মূল্যায়ন মানদণ্ড" : "Evaluation Criterion"}
+                      </th>
+                      <th className="w-24 border-b border-r border-slate-300 px-3 py-2 text-center font-bold">
+                        {lang === "bn" ? "পূর্ণমান" : "Max Marks"}
+                      </th>
+                      <th className="w-28 border-b border-r border-slate-300 px-3 py-2 text-center font-bold">
+                        {lang === "bn" ? "প্রাপ্ত নম্বর" : "Obtained"}
+                      </th>
+                      <th className="border-b border-slate-300 px-3 py-2 text-left font-bold">
+                        {lang === "bn" ? "মন্তব্য" : "Examiner Remarks"}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      {
+                        label: lang === "bn" ? "বিষয়বস্তু ও সঠিকতা" : "Content Accuracy & Depth",
+                        max: "10",
+                      },
+                      {
+                        label: lang === "bn" ? "উপস্থাপনা ও বিন্যাস" : "Organization & Formatting",
+                        max: "05",
+                      },
+                      {
+                        label: lang === "bn" ? "বিশ্লেষণ ও মৌলিকতা" : "Analysis & Originality",
+                        max: "05",
+                      },
+                      {
+                        label: lang === "bn" ? "সময়মতো জমাদান" : "Timely Submission",
+                        max: "05",
+                      },
+                    ].map((row) => (
+                      <tr key={row.label} className="border-b border-slate-200 last:border-b-0">
+                        <td className="border-r border-slate-200 px-3 py-2.5 font-medium text-slate-800">
+                          {row.label}
+                        </td>
+                        <td className="border-r border-slate-200 px-3 py-2.5 text-center font-mono">
+                          {fmt(row.max)}
+                        </td>
+                        <td className="border-r border-slate-200 px-3 py-2.5 text-center" />
+                        <td className="px-3 py-2.5" />
+                      </tr>
+                    ))}
+                    <tr className="bg-slate-50 font-bold">
+                      <td className="border-r border-slate-300 px-3 py-2 text-right">
+                        {lang === "bn" ? "সর্বমোট নম্বর" : "Total Marks"}
+                      </td>
+                      <td className="border-r border-slate-300 px-3 py-2 text-center font-mono">
+                        {fmt("25")}
+                      </td>
+                      <td className="border-r border-slate-300 px-3 py-2" />
+                      <td className="px-3 py-2" />
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </main>
+
+            <footer className="flex items-end justify-between pt-4 text-[11.5px]">
+              <div>
+                <p className="text-slate-600">
+                  {pickLabel(DOC_LABELS.submissionDate, lang)}:{" "}
+                  <strong className="text-slate-900">{formattedDate}</strong>
+                </p>
+              </div>
+              <div className="text-center">
+                <div className="w-52 border-t border-slate-800 pt-1.5 font-semibold text-slate-800">
+                  {pickLabel(DOC_LABELS.examinerSignature, lang)}
+                </div>
+              </div>
+            </footer>
+          </>
+        )}
+
+        {/* ======================== 7. DEPARTMENTAL LETTERHEAD / OFFICIAL NOTICE ======================== */}
+        {docDef.templateFamily === "letterhead" && (
+          <>
+            <UniversityHeader
+              university={university}
+              faculty={faculty}
+              customFacultyName={payload.customFacultyName}
+              departmentName={payload.departmentName}
+              theme="modern-editorial"
+              language={lang}
+              showCrest={payload.showCrest}
+              compact
+            />
+
+            <main className="my-auto flex flex-1 flex-col justify-start space-y-6 pt-6">
+              <div className="flex items-center justify-between text-[12px] font-medium text-slate-700">
+                <span>
+                  <strong className="text-slate-900">
+                    {pickLabel(DOC_LABELS.refNo, lang)}:
+                  </strong>{" "}
+                  {fmt(payload.referenceNo || "PSTU/DEPT/2026/01")}
+                </span>
+                <span>
+                  <strong className="text-slate-900">
+                    {pickLabel(DOC_LABELS.date, lang)}:
+                  </strong>{" "}
+                  {formattedDate}
+                </span>
+              </div>
+
+              <div className="text-center">
+                <span
+                  className="inline-block border-b-2 pb-1 text-[16px] font-bold uppercase tracking-widest"
+                  style={{ color: primary, borderColor: primary }}
+                >
+                  {documentHeading}
+                </span>
+              </div>
+
+              {payload.recipientLine && (
+                <p className="text-[13px] font-semibold text-slate-800">
+                  {pickLabel(DOC_LABELS.to, lang)}: {payload.recipientLine}
+                </p>
+              )}
+
+              <div className="rounded-md bg-slate-50 px-4 py-2.5 text-[13px] border-l-4" style={{ borderColor: primary }}>
+                <strong className="text-slate-900">
+                  {pickLabel(DOC_LABELS.subject, lang)}:{" "}
+                </strong>
+                <span className="font-semibold text-slate-900">
+                  {payload.bodyHeading || payload.title}
+                </span>
+              </div>
+
+              <div className="text-[13.5px] leading-8 text-slate-800 whitespace-pre-line text-justify">
+                {payload.bodyText}
+              </div>
+            </main>
+
+            <footer className="flex items-end justify-between border-t border-slate-200 pt-5 text-[12px]">
+              <div className="text-[11px] text-slate-500">
+                <p>{university.website}</p>
+                <p>{languageLocation(university, lang)}</p>
+              </div>
+              <div className="text-center">
+                <div className="w-56 border-t border-slate-800 pt-1.5">
+                  <p className="font-bold text-slate-950">
+                    {payload.signatoryName || "Chairman"}
+                  </p>
+                  <p className="text-[11px] text-slate-600">
+                    {payload.signatoryTitle || payload.departmentName}
+                  </p>
+                </div>
+              </div>
+            </footer>
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function languageLocation(
+  university: { locationEn: string; locationBn: string },
+  lang: DocumentPayload["language"]
+) {
+  return lang === "bn" ? university.locationBn : university.locationEn;
+}

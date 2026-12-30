@@ -1,0 +1,22 @@
+import type { FacultyConfig, UniversityConfig, UniversityId } from "@/domain/types/university";
+import { PSTU_CONFIG } from "./pstu";
+
+export const UNIVERSITY_REGISTRY: Record<string, UniversityConfig> = {
+  pstu: PSTU_CONFIG,
+};
+
+export function getAllUniversities(): UniversityConfig[] {
+  return Object.values(UNIVERSITY_REGISTRY);
+}
+
+export function getUniversityById(id: UniversityId): UniversityConfig {
+  return UNIVERSITY_REGISTRY[id] ?? PSTU_CONFIG;
+}
+
+export function getFacultyById(
+  universityId: UniversityId,
+  facultyId: string
+): FacultyConfig | undefined {
+  const university = getUniversityById(universityId);
+  return university.faculties.find((f) => f.id === facultyId);
+}

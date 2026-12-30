@@ -1,0 +1,178 @@
+import type { DocumentLanguage, ThemeId } from "@/domain/types/document";
+import type { FacultyConfig, UniversityConfig } from "@/domain/types/university";
+import { cn } from "@/lib/utils";
+
+interface UniversityHeaderProps {
+  university: UniversityConfig;
+  faculty?: FacultyConfig;
+  customFacultyName: string;
+  departmentName: string;
+  theme: ThemeId;
+  language: DocumentLanguage;
+  showCrest: boolean;
+  compact?: boolean;
+}
+
+export function UniversityHeader({
+  university,
+  faculty,
+  customFacultyName,
+  departmentName,
+  theme,
+  language,
+  showCrest,
+  compact = false,
+}: UniversityHeaderProps) {
+  const isMinimal = theme === "minimal-monograph";
+  const isModern = theme === "modern-editorial";
+
+  const facultyDisplay = customFacultyName.trim()
+    ? customFacultyName.trim()
+    : language === "bn"
+      ? faculty?.nameBn ?? ""
+      : language === "bilingual" && faculty
+        ? `${faculty.nameEn} (${faculty.nameBn})`
+        : faculty?.nameEn ?? "";
+
+  const primaryColor = isMinimal ? "#0F172A" : university.palette.primary;
+  const secondaryColor = isMinimal ? "#475569" : university.palette.secondary;
+
+  if (isModern) {
+    return (
+      <header className={cn("flex items-center justify-between gap-5 border-b pb-4", compact ? "pb-3" : "pb-5")} style={{ borderColor: isMinimal ? "#CBD5E1" : `${primaryColor}33` }}>
+        <div className="space-y-1">
+          {language !== "bn" && (
+            <h1
+              className={cn(
+                "font-bold tracking-tight uppercase",
+                compact ? "text-[17px]" : "text-[20px]"
+              )}
+              style={{ color: primaryColor }}
+            >
+              {university.nameEn}
+            </h1>
+          )}
+          {(language === "bn" || language === "bilingual") && (
+            <p
+              className={cn(
+                "font-doc-bengali-sans font-bold tracking-normal",
+                language === "bn"
+                  ? compact
+                    ? "text-[18px]"
+                    : "text-[21px]"
+                  : "text-[14px] text-slate-700"
+              )}
+              style={language === "bn" ? { color: primaryColor } : undefined}
+            >
+              {university.nameBn}
+            </p>
+          )}
+          {facultyDisplay && (
+            <p className="text-[12.5px] font-semibold text-slate-700">
+              {facultyDisplay}
+            </p>
+          )}
+          {departmentName && (
+            <p className="text-[12px] font-medium text-slate-600">
+              {departmentName}
+            </p>
+          )}
+          <p className="text-[10.5px] tracking-wide text-slate-500">
+            {language === "bn" ? university.locationBn : university.locationEn}
+          </p>
+        </div>
+
+        {showCrest && (
+          <div className="shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={university.crestUrl}
+              alt={`${university.shortName} Crest`}
+              className={cn(
+                "object-contain",
+                compact ? "h-16 w-16" : "h-20 w-20"
+              )}
+            />
+          </div>
+        )}
+      </header>
+    );
+  }
+
+  return (
+    <header className={cn("flex flex-col items-center text-center", compact ? "gap-1.5" : "gap-2")}>
+      {language !== "bn" && (
+        <h1
+          className={cn(
+            "font-bold uppercase tracking-wide leading-tight",
+            theme === "classic-institutional" ? "font-doc-serif" : "font-doc-sans",
+            compact ? "text-[18px]" : "text-[22px]"
+          )}
+          style={{ color: primaryColor }}
+        >
+          {university.nameEn}
+        </h1>
+      )}
+
+      {(language === "bn" || language === "bilingual") && (
+        <p
+          className={cn(
+            "font-bold leading-snug",
+            theme === "classic-institutional"
+              ? "font-doc-bengali-serif"
+              : "font-doc-bengali-sans",
+            language === "bn"
+              ? compact
+                ? "text-[19px]"
+                : "text-[22px]"
+              : "text-[14.5px] text-slate-700"
+          )}
+          style={language === "bn" ? { color: primaryColor } : undefined}
+        >
+          {university.nameBn}
+        </p>
+      )}
+
+      <p className="text-[11px] font-medium tracking-wider uppercase text-slate-500">
+        {language === "bn" ? university.locationBn : university.locationEn}
+      </p>
+
+      {showCrest && (
+        <div className={cn("flex items-center justify-center", compact ? "my-1.5" : "my-3")}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={university.crestUrl}
+            alt={`${university.shortName} Crest`}
+            className={cn(
+              "object-contain",
+              compact ? "h-20 w-20" : "h-28 w-28"
+            )}
+          />
+        </div>
+      )}
+
+      {facultyDisplay && (
+        <p
+          className={cn(
+            "font-semibold leading-snug",
+            compact ? "text-[13px]" : "text-[14.5px]"
+          )}
+          style={{ color: secondaryColor }}
+        >
+          {facultyDisplay}
+        </p>
+      )}
+
+      {departmentName && (
+        <p
+          className={cn(
+            "font-semibold text-slate-800",
+            compact ? "text-[12.5px]" : "text-[14px]"
+          )}
+        >
+          {departmentName}
+        </p>
+      )}
+    </header>
+  );
+}

@@ -10,7 +10,5 @@ export function StatCard({ icon: Icon, label, value, unit, note }: { icon: Lucid
     </Card>
   );
 }
-export const DemoBanner = () =>
-  <div role="status" className="border-b border-warn/30 bg-warn/10 px-4 py-1.5 text-center text-xs font-medium text-warn">DEMO DATA: simulated values, not real sensor readings. Educational prototype, not an official flood warning.</div>;
 export const Placeholder = ({ title, note }: { title: string; note: string }) =>
   <Card><h2 className="text-lg font-semibold">{title}</h2><p className="mt-2 text-sm text-muted">PLACEHOLDER: {note}</p></Card>;

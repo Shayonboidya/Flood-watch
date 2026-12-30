@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { StudioWorkspace } from "@/components/studio/StudioWorkspace";
+import { DOCUMENT_TYPE_REGISTRY } from "@/domain/documents/registry";
+import type { DocumentTypeId } from "@/domain/types/document";
+
+export const metadata: Metadata = {
+  title: "Workspace",
+  description:
+    "Interactive Academic Document & Cover Page Studio with live preview and Playwright PDF export.",
+};
+
+async function StudioWithSearchParams({
+  searchParams,
+}: {
+  searchParams: Promise<{ doc?: string | string[] }>;
+}) {
+  const resolved = await searchParams;
+  const rawDoc = Array.isArray(resolved.doc) ? resolved.doc[0] : resolved.doc;
+  const matched = DOCUMENT_TYPE_REGISTRY.find((d) => d.id === rawDoc);
+
+  return (
+    <StudioWorkspace
+      initialDocType={matched ? (matched.id as DocumentTypeId) : undefined}
+    />
+  );
+}
+
+export default function StudioPage({ searchParams }: PageProps<"/studio">) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
+          Loading UniDoc Studio…
+        </div>
+      }
+    >
+      <StudioWithSearchParams searchParams={searchParams} />
+    </Suspense>
+  );
+}

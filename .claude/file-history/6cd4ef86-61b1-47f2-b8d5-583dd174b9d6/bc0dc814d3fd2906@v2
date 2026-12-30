@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="PSTU Academic Crest">
+  <defs>
+    <linearGradient id="pstu-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B5D3B" />
+      <stop offset="100%" stop-color="#073D26" />
+    </linearGradient>
+    <linearGradient id="pstu-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4A63A" />
+      <stop offset="100%" stop-color="#9A7214" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Academic Seal Ring -->
+  <circle cx="120" cy="120" r="112" fill="#FFFFFF" stroke="url(#pstu-green)" stroke-width="6" />
+  <circle cx="120" cy="120" r="102" stroke="url(#pstu-gold)" stroke-width="2.5" stroke-dasharray="4 3" />
+  <circle cx="120" cy="120" r="78" fill="#F6FAF8" stroke="url(#pstu-green)" stroke-width="3" />
+
+  <!-- Top & Bottom Seal Arc Text Guides -->
+  <path id="topArc" d="M 32,120 A 88,88 0 0,1 208,120" fill="none" />
+  <path id="bottomArc" d="M 36,128 A 85,85 0 0,0 204,128" fill="none" />
+  <text fill="#0B5D3B" font-family="Georgia, serif" font-size="11.5" font-weight="700" letter-spacing="1.4">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">PATUAKHALI SCIENCE &amp; TECH. UNIV.</textPath>
+  </text>
+  <text fill="#073D26" font-family="Georgia, serif" font-size="11" font-weight="700" letter-spacing="2">
+    <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">BANGLADESH • EST. 2000</textPath>
+  </text>
+
+  <!-- Central Shield -->
+  <path d="M74 68 H166 V122 C166 154 120 176 120 176 C120 176 74 154 74 122 V68 Z" fill="url(#pstu-green)" stroke="url(#pstu-gold)" stroke-width="3" />
+
+  <!-- Open Book (Knowledge) -->
+  <path d="M90 100 C102 95 112 96 120 102 C128 96 138 95 150 100 V132 C138 127 128 128 120 134 C112 128 102 127 90 132 Z" fill="#FFFFFF" stroke="url(#pstu-gold)" stroke-width="2" />
+  <line x1="120" y1="102" x2="120" y2="134" stroke="#0B5D3B" stroke-width="2" />
+
+  <!-- Science Atom / Orbit Symbol -->
+  <ellipse cx="120" cy="84" rx="18" ry="6.5" stroke="#D4A63A" stroke-width="1.8" transform="rotate(-24 120 84)" />
+  <ellipse cx="120" cy="84" rx="18" ry="6.5" stroke="#D4A63A" stroke-width="1.8" transform="rotate(24 120 84)" />
+  <circle cx="120" cy="84" r="3.2" fill="#F3D174" />
+
+  <!-- Coastal Waves (Patuakhali / Coastal Agriculture & Fisheries) -->
+  <path d="M88 145 Q98 139 108 145 T128 145 T148 145" stroke="#D4A63A" stroke-width="2.2" stroke-linecap="round" fill="none" />
+  <path d="M94 154 Q104 149 114 154 T134 154 T146 154" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.9" fill="none" />
+
+  <!-- Monogram Ribbon -->
+  <rect x="92" y="182" width="56" height="16" rx="8" fill="#0B5D3B" stroke="#D4A63A" stroke-width="1.5" />
+  <text x="120" y="193.5" fill="#FFFFFF" font-family="Georgia, serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="2">PSTU</text>
+</svg>

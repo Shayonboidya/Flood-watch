@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { format } from "date-fns";
 import type { SensorReading } from "@/types";
-type Key = "waterLevelCm" | "temperature" | "humidity" | "rainRawValue";
+type Key = "waterLevelCm" | "distanceCm" | "temperature" | "humidity" | "rainRawValue";
 export function TrendChart({ data, dataKey, label, unit }: { data: SensorReading[]; dataKey: Key; label: string; unit: string }) {
   // const rows = useMemo(() => data.map((d) => ({ t: format(new Date(d.timestamp), "HH:mm"), v: d[dataKey] })), [data, dataKey]);
   

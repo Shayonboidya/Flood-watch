@@ -1,0 +1,34 @@
+import type { ThemeDefinition, ThemeId } from "@/domain/types/document";
+
+export const THEME_REGISTRY: ThemeDefinition[] = [
+  {
+    id: "classic-institutional",
+    nameEn: "Classic Institutional",
+    nameBn: "ক্লাসিক প্রাতিষ্ঠানিক",
+    tagline: "Double-rule academic border, serif authority, crest-centered prestige",
+    fontStyle: "serif",
+    previewAccent: "#0B5D3B",
+  },
+  {
+    id: "modern-editorial",
+    nameEn: "Modern Editorial",
+    nameBn: "আধুনিক এডিটোরিয়াল",
+    tagline: "Clean Swiss grid, accent stripe, crisp sans-serif metadata cards",
+    fontStyle: "sans",
+    previewAccent: "#0F766E",
+  },
+  {
+    id: "minimal-monograph",
+    nameEn: "Minimalist Monograph",
+    nameBn: "মিনিমাল মনোগ্রাফ",
+    tagline: "Ink-friendly monochrome hierarchy, hairline dividers, generous margins",
+    fontStyle: "serif",
+    previewAccent: "#1E293B",
+  },
+];
+
+export function getThemeById(id: ThemeId): ThemeDefinition {
+  return (
+    THEME_REGISTRY.find((theme) => theme.id === id) ?? THEME_REGISTRY[0]
+  );
+}

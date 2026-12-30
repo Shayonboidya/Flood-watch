@@ -1,0 +1,102 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { getPdfBrowser } from "@/lib/pdf/browser";
+import { deleteRenderPayload, storeRenderPayload } from "@/lib/pdf/render-store";
+import { documentPayloadSchema } from "@/lib/validation/document";
+
+export async function POST(request: NextRequest) {
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON payload." },
+      { status: 400 }
+    );
+  }
+
+  const parsed = documentPayloadSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "Document payload validation failed.",
+        issues: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  const payload = parsed.data;
+  const renderId = storeRenderPayload(payload);
+  const targetUrl = new URL(`/print/${renderId}`, request.nextUrl.origin).toString();
+
+  let context: Awaited<ReturnType<Awaited<ReturnType<typeof getPdfBrowser>>["newContext"]>> | null = null;
+
+  try {
+    const browser = await getPdfBrowser();
+    const isWidescreen = payload.format === "16:9";
+
+    context = await browser.newContext({
+      viewport: isWidescreen
+        ? { width: 1280, height: 720 }
+        : { width: 794, height: 1123 },
+      deviceScaleFactor: 2,
+    });
+
+    const page = await context.newPage();
+    await page.goto(targetUrl, { waitUntil: "networkidle", timeout: 30000 });
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    const pdfBuffer = await page.pdf(
+      isWidescreen
+        ? {
+            width: "1280px",
+            height: "720px",
+            printBackground: true,
+            margin: { top: "0", right: "0", bottom: "0", left: "0" },
+            pageRanges: "1",
+          }
+        : {
+            width: "210mm",
+            height: "297mm",
+            scale: 0.998,
+            printBackground: true,
+            margin: { top: "0", right: "0", bottom: "0", left: "0" },
+            pageRanges: "1",
+          }
+    );
+
+    const safeSlug = (payload.documentType || "unidoc")
+      .replace(/[^a-z0-9-_]/gi, "-")
+      .toLowerCase();
+
+    return new NextResponse(new Uint8Array(pdfBuffer), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${safeSlug}-${payload.format.replace(":", "x")}.pdf"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to generate PDF.";
+    const isMissingBrowser = message.includes("PLAYWRIGHT_BROWSER_MISSING");
+
+    return NextResponse.json(
+      {
+        error: isMissingBrowser
+          ? "Playwright Chromium is not installed and no local Chrome/Edge binary was found. Run `npx playwright install chromium` to enable server-side PDF export."
+          : message,
+      },
+      { status: isMissingBrowser ? 503 : 500 }
+    );
+  } finally {
+    deleteRenderPayload(renderId);
+    if (context) {
+      await context.close().catch(() => {});
+    }
+  }
+}

@@ -1,0 +1,125 @@
+import { z } from "zod";
+import type { DocumentTypeId } from "@/domain/types/document";
+
+const DOCUMENT_TYPE_IDS = [
+  "assignment-cover",
+  "lab-report-cover",
+  "term-paper-cover",
+  "project-report-cover",
+  "thesis-cover",
+  "internship-report-cover",
+  "seminar-paper-cover",
+  "field-trip-report-cover",
+  "case-study-cover",
+  "presentation-title-slide",
+  "lab-manual-cover",
+  "practical-notebook-cover",
+  "course-portfolio-cover",
+  "research-proposal-cover",
+  "declaration-certificate",
+  "acknowledgement-page",
+  "abstract-page",
+  "table-of-contents",
+  "assignment-submission-slip",
+  "academic-letterhead",
+] as const satisfies readonly DocumentTypeId[];
+
+export const tocEntrySchema = z.object({
+  id: z.string().max(64),
+  sectionNo: z.string().max(32),
+  title: z.string().max(240),
+  pageNo: z.string().max(24),
+});
+
+export const documentPayloadSchema = z.object({
+  universityId: z.string().min(1).max(64),
+  facultyId: z.string().max(64),
+  customFacultyName: z.string().max(200),
+  departmentName: z.string().max(200),
+  degreeProgram: z.string().max(160),
+  documentType: z.enum(DOCUMENT_TYPE_IDS),
+  theme: z.enum(["classic-institutional", "modern-editorial", "minimal-monograph"]),
+  format: z.enum(["a4", "16:9"]),
+  language: z.enum(["en", "bn", "bilingual"]),
+
+  courseCode: z.string().max(48),
+  courseTitle: z.string().max(240),
+  title: z.string().max(400),
+  subtitle: z.string().max(400),
+  assignmentNo: z.string().max(80),
+
+  experimentNo: z.string().max(80),
+  experimentName: z.string().max(300),
+  experimentDate: z.string().max(48),
+  groupNo: z.string().max(64),
+
+  researchType: z.string().max(160),
+  organizationName: z.string().max(240),
+  organizationAddress: z.string().max(240),
+  fieldLocation: z.string().max(240),
+  durationPeriod: z.string().max(120),
+
+  studentName: z.string().max(160),
+  studentId: z.string().max(64),
+  registrationNo: z.string().max(64),
+  session: z.string().max(48),
+  semester: z.string().max(64),
+  level: z.string().max(64),
+  hallName: z.string().max(160),
+
+  teacherName: z.string().max(160),
+  teacherDesignation: z.string().max(120),
+  teacherDepartment: z.string().max(200),
+  coSupervisorName: z.string().max(160),
+  coSupervisorDesignation: z.string().max(120),
+
+  submissionDate: z.string().max(48),
+  academicYear: z.string().max(32),
+
+  bodyHeading: z.string().max(200),
+  bodyText: z.string().max(6000),
+  keywords: z.string().max(400),
+  referenceNo: z.string().max(120),
+  recipientLine: z.string().max(240),
+  signatoryName: z.string().max(160),
+  signatoryTitle: z.string().max(200),
+
+  tocEntries: z.array(tocEntrySchema).max(40),
+
+  showCrest: z.boolean(),
+  showWatermark: z.boolean(),
+  showPageBorder: z.boolean(),
+  useBengaliDigits: z.boolean(),
+});
+
+export const studentProfileSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1).max(120),
+  nameEn: z.string().min(1).max(160),
+  nameBn: z.string().max(160),
+  studentId: z.string().max(64),
+  registrationNo: z.string().max(64),
+  session: z.string().max(48),
+  semester: z.string().max(64),
+  level: z.string().max(64),
+  facultyId: z.string().max(64),
+  departmentName: z.string().max(200),
+  hallName: z.string().max(160),
+  email: z.string().max(160),
+  phone: z.string().max(64),
+  updatedAt: z.string(),
+});
+
+export const teacherProfileSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1).max(120),
+  nameEn: z.string().min(1).max(160),
+  nameBn: z.string().max(160),
+  designation: z.string().max(120),
+  designationBn: z.string().max(120),
+  departmentName: z.string().max(200),
+  facultyId: z.string().max(64),
+  universityName: z.string().max(200),
+  email: z.string().max(160),
+  updatedAt: z.string(),
+});

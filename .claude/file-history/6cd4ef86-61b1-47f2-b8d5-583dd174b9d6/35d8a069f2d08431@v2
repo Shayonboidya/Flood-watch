@@ -1,0 +1,53 @@
+import type { DocumentPayload } from "@/domain/types/payload";
+import { createId } from "@/lib/utils";
+
+interface StoredRenderEntry {
+  payload: DocumentPayload;
+  expiresAt: number;
+}
+
+const TTL_MS = 5 * 60 * 1000;
+
+declare global {
+  var __unidocRenderStore: Map<string, StoredRenderEntry> | undefined;
+}
+
+function getStore(): Map<string, StoredRenderEntry> {
+  if (!globalThis.__unidocRenderStore) {
+    globalThis.__unidocRenderStore = new Map<string, StoredRenderEntry>();
+  }
+  return globalThis.__unidocRenderStore;
+}
+
+function pruneExpired(store: Map<string, StoredRenderEntry>) {
+  const now = Date.now();
+  for (const [key, entry] of store.entries()) {
+    if (entry.expiresAt <= now) {
+      store.delete(key);
+    }
+  }
+}
+
+export function storeRenderPayload(payload: DocumentPayload): string {
+  const store = getStore();
+  pruneExpired(store);
+  const renderId = createId("rnd");
+  store.set(renderId, {
+    payload,
+    expiresAt: Date.now() + TTL_MS,
+  });
+  return renderId;
+}
+
+export function getRenderPayload(renderId: string): DocumentPayload | null {
+  const store = getStore();
+  pruneExpired(store);
+  const entry = store.get(renderId);
+  if (!entry) return null;
+  return entry.payload;
+}
+
+export function deleteRenderPayload(renderId: string): void {
+  const store = getStore();
+  store.delete(renderId);
+}

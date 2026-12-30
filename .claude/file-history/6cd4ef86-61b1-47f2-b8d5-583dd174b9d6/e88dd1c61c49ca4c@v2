@@ -1,0 +1,425 @@
+"use client";
+
+import { GraduationCap, Plus, Trash2, UserCheck, X } from "lucide-react";
+import { useState } from "react";
+import type { StudentProfile, TeacherProfile } from "@/domain/types/profile";
+import { PSTU_FACULTIES } from "@/domain/universities/pstu/faculties";
+import { cn, createId } from "@/lib/utils";
+
+interface ProfileModalProps {
+  open: boolean;
+  onClose: () => void;
+  studentProfiles: StudentProfile[];
+  teacherProfiles: TeacherProfile[];
+  onSaveStudents: (profiles: StudentProfile[]) => void;
+  onSaveTeachers: (profiles: TeacherProfile[]) => void;
+  onApplyStudent: (profile: StudentProfile) => void;
+  onApplyTeacher: (profile: TeacherProfile) => void;
+}
+
+export function ProfileModal({
+  open,
+  onClose,
+  studentProfiles,
+  teacherProfiles,
+  onSaveStudents,
+  onSaveTeachers,
+  onApplyStudent,
+  onApplyTeacher,
+}: ProfileModalProps) {
+  const [tab, setTab] = useState<"students" | "teachers">("students");
+
+  // New Student Form State
+  const [sLabel, setSLabel] = useState("");
+  const [sNameEn, setSNameEn] = useState("");
+  const [sNameBn, setSNameBn] = useState("");
+  const [sId, setSId] = useState("");
+  const [sReg, setSReg] = useState("");
+  const [sSession, setSSession] = useState("2021-22");
+  const [sSemester, setSSemester] = useState("5th Semester");
+  const [sLevel, setSLevel] = useState("Level 3");
+  const [sFaculty, setSFaculty] = useState("cse");
+  const [sDepartment, setSDepartment] = useState(
+    "Department of Computer and Information Technology"
+  );
+  const [sHall, setSHall] = useState("Sher-e-Bangla Hall-1");
+
+  // New Teacher Form State
+  const [tLabel, setTLabel] = useState("");
+  const [tNameEn, setTNameEn] = useState("");
+  const [tNameBn, setTNameBn] = useState("");
+  const [tDesignation, setTDesignation] = useState("Associate Professor");
+  const [tDepartment, setTDepartment] = useState(
+    "Department of Computer and Information Technology"
+  );
+  const [tFaculty, setTFaculty] = useState("cse");
+
+  if (!open) return null;
+
+  const handleAddStudent = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sNameEn.trim()) return;
+    const next: StudentProfile = {
+      id: createId("stu"),
+      label: sLabel.trim() || `${sNameEn.trim()} (${sId.trim() || "Student"})`,
+      nameEn: sNameEn.trim(),
+      nameBn: sNameBn.trim(),
+      studentId: sId.trim(),
+      registrationNo: sReg.trim(),
+      session: sSession.trim(),
+      semester: sSemester.trim(),
+      level: sLevel.trim(),
+      facultyId: sFaculty,
+      departmentName: sDepartment.trim(),
+      hallName: sHall.trim(),
+      email: "",
+      phone: "",
+      updatedAt: new Date().toISOString(),
+    };
+    onSaveStudents([next, ...studentProfiles]);
+    setSLabel("");
+    setSNameEn("");
+    setSNameBn("");
+    setSId("");
+    setSReg("");
+  };
+
+  const handleAddTeacher = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!tNameEn.trim()) return;
+    const next: TeacherProfile = {
+      id: createId("tch"),
+      label: tLabel.trim() || `${tNameEn.trim()} — ${tDesignation.trim()}`,
+      nameEn: tNameEn.trim(),
+      nameBn: tNameBn.trim(),
+      designation: tDesignation.trim(),
+      designationBn: "",
+      departmentName: tDepartment.trim(),
+      facultyId: tFaculty,
+      universityName: "Patuakhali Science and Technology University",
+      email: "",
+      updatedAt: new Date().toISOString(),
+    };
+    onSaveTeachers([next, ...teacherProfiles]);
+    setTLabel("");
+    setTNameEn("");
+    setTNameBn("");
+  };
+
+  return (
+    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              Reusable Student &amp; Teacher Profiles
+            </h2>
+            <p className="text-xs text-slate-500">
+              Saved locally in your browser for instant autofill across all 20 document types.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-2 border-b border-slate-200 bg-slate-50 px-5 pt-3">
+          <button
+            type="button"
+            onClick={() => setTab("students")}
+            className={cn(
+              "inline-flex items-center gap-2 border-b-2 px-3 pb-2.5 text-xs font-semibold transition-colors",
+              tab === "students"
+                ? "border-emerald-700 text-emerald-800"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            )}
+          >
+            <GraduationCap className="h-3.5 w-3.5" />
+            Student Profiles ({studentProfiles.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("teachers")}
+            className={cn(
+              "inline-flex items-center gap-2 border-b-2 px-3 pb-2.5 text-xs font-semibold transition-colors",
+              tab === "teachers"
+                ? "border-emerald-700 text-emerald-800"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            )}
+          >
+            <UserCheck className="h-3.5 w-3.5" />
+            Teacher / Supervisor Profiles ({teacherProfiles.length})
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-6">
+          {tab === "students" ? (
+            <>
+              <div className="space-y-2.5">
+                {studentProfiles.map((profile) => (
+                  <div
+                    key={profile.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-3.5 hover:border-emerald-300"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-bold text-slate-900">{profile.label}</p>
+                      <p className="text-xs text-slate-600">
+                        {profile.nameEn}
+                        {profile.nameBn ? ` (${profile.nameBn})` : ""} • ID:{" "}
+                        <span className="font-mono">{profile.studentId || "—"}</span> • Session:{" "}
+                        {profile.session || "—"}
+                      </p>
+                      <p className="text-[11px] text-slate-500">{profile.departmentName}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onApplyStudent(profile);
+                          onClose();
+                        }}
+                        className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                      >
+                        Apply to Document
+                      </button>
+                      {studentProfiles.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSaveStudents(
+                              studentProfiles.filter((item) => item.id !== profile.id)
+                            )
+                          }
+                          className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                          title="Delete profile"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <form
+                onSubmit={handleAddStudent}
+                className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3"
+              >
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Add New Student Profile
+                </h3>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <input
+                    value={sLabel}
+                    onChange={(e) => setSLabel(e.target.value)}
+                    placeholder="Profile Label (e.g. My CSE Profile)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    required
+                    value={sNameEn}
+                    onChange={(e) => setSNameEn(e.target.value)}
+                    placeholder="Student Name (English) *"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    value={sNameBn}
+                    onChange={(e) => setSNameBn(e.target.value)}
+                    placeholder="শিক্ষার্থীর নাম (বাংলায় - ঐচ্ছিক)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    value={sId}
+                    onChange={(e) => setSId(e.target.value)}
+                    placeholder="Student ID (e.g. 2102014)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    value={sReg}
+                    onChange={(e) => setSReg(e.target.value)}
+                    placeholder="Registration No."
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    value={sSession}
+                    onChange={(e) => setSSession(e.target.value)}
+                    placeholder="Session (e.g. 2021-22)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    value={sLevel}
+                    onChange={(e) => setSLevel(e.target.value)}
+                    placeholder="Level (e.g. Level 3)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    value={sSemester}
+                    onChange={(e) => setSSemester(e.target.value)}
+                    placeholder="Semester (e.g. 5th Semester)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <select
+                    value={sFaculty}
+                    onChange={(e) => {
+                      const nextFac = e.target.value;
+                      setSFaculty(nextFac);
+                      const found = PSTU_FACULTIES.find((f) => f.id === nextFac);
+                      if (found?.departments[0]) {
+                        setSDepartment(found.departments[0].nameEn);
+                      }
+                    }}
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  >
+                    {PSTU_FACULTIES.map((fac) => (
+                      <option key={fac.id} value={fac.id}>
+                        {fac.nameEn}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    value={sDepartment}
+                    onChange={(e) => setSDepartment(e.target.value)}
+                    placeholder="Department Name"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    value={sHall}
+                    onChange={(e) => setSHall(e.target.value)}
+                    placeholder="Residential Hall (optional)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs sm:col-span-2"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Save Student Profile
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <div className="space-y-2.5">
+                {teacherProfiles.map((profile) => (
+                  <div
+                    key={profile.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-3.5 hover:border-emerald-300"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-bold text-slate-900">{profile.label}</p>
+                      <p className="text-xs text-slate-600">
+                        {profile.nameEn} • {profile.designation}
+                      </p>
+                      <p className="text-[11px] text-slate-500">{profile.departmentName}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onApplyTeacher(profile);
+                          onClose();
+                        }}
+                        className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                      >
+                        Apply to Document
+                      </button>
+                      {teacherProfiles.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSaveTeachers(
+                              teacherProfiles.filter((item) => item.id !== profile.id)
+                            )
+                          }
+                          className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                          title="Delete profile"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <form
+                onSubmit={handleAddTeacher}
+                className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3"
+              >
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Add New Teacher / Supervisor Profile
+                </h3>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <input
+                    value={tLabel}
+                    onChange={(e) => setTLabel(e.target.value)}
+                    placeholder="Profile Label (e.g. Course Instructor)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    required
+                    value={tNameEn}
+                    onChange={(e) => setTNameEn(e.target.value)}
+                    placeholder="Teacher Name (English) *"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    value={tNameBn}
+                    onChange={(e) => setTNameBn(e.target.value)}
+                    placeholder="শিক্ষকের নাম (বাংলায় - ঐচ্ছিক)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    value={tDesignation}
+                    onChange={(e) => setTDesignation(e.target.value)}
+                    placeholder="Designation (e.g. Assistant Professor)"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                  <select
+                    value={tFaculty}
+                    onChange={(e) => {
+                      const nextFac = e.target.value;
+                      setTFaculty(nextFac);
+                      const found = PSTU_FACULTIES.find((f) => f.id === nextFac);
+                      if (found?.departments[0]) {
+                        setTDepartment(found.departments[0].nameEn);
+                      }
+                    }}
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  >
+                    {PSTU_FACULTIES.map((fac) => (
+                      <option key={fac.id} value={fac.id}>
+                        {fac.nameEn}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    value={tDepartment}
+                    onChange={(e) => setTDepartment(e.target.value)}
+                    placeholder="Department Name"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Save Teacher Profile
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,143 @@
+import {
+  DEFAULT_DOCUMENT_PAYLOAD,
+  DEFAULT_STUDENT_PROFILE,
+  DEFAULT_TEACHER_PROFILE,
+} from "@/domain/documents/defaults";
+import type { DocumentPayload } from "@/domain/types/payload";
+import type { StudentProfile, TeacherProfile } from "@/domain/types/profile";
+
+const STORAGE_KEYS = {
+  students: "unidoc_studio_student_profiles_v1",
+  teachers: "unidoc_studio_teacher_profiles_v1",
+  draft: "unidoc_studio_active_draft_v1",
+} as const;
+
+const SERVER_STUDENTS: StudentProfile[] = [DEFAULT_STUDENT_PROFILE];
+const SERVER_TEACHERS: TeacherProfile[] = [DEFAULT_TEACHER_PROFILE];
+
+let cachedStudents: StudentProfile[] | null = null;
+let cachedTeachers: TeacherProfile[] | null = null;
+let cachedDraft: DocumentPayload | null = null;
+
+const listeners = new Set<() => void>();
+
+function notifyListeners() {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+export function subscribeStudioStore(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function canUseStorage(): boolean {
+  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+}
+
+export function getStudentProfilesServerSnapshot(): StudentProfile[] {
+  return SERVER_STUDENTS;
+}
+
+export function getStudentProfilesSnapshot(): StudentProfile[] {
+  if (!canUseStorage()) return SERVER_STUDENTS;
+  if (cachedStudents) return cachedStudents;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.students);
+    if (!raw) {
+      cachedStudents = SERVER_STUDENTS;
+      return cachedStudents;
+    }
+    const parsed = JSON.parse(raw) as StudentProfile[];
+    cachedStudents =
+      Array.isArray(parsed) && parsed.length > 0 ? parsed : SERVER_STUDENTS;
+    return cachedStudents;
+  } catch {
+    cachedStudents = SERVER_STUDENTS;
+    return cachedStudents;
+  }
+}
+
+export function saveStudentProfiles(profiles: StudentProfile[]): void {
+  cachedStudents = profiles;
+  if (canUseStorage()) {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.students, JSON.stringify(profiles));
+    } catch {
+      // Ignore storage quota errors safely
+    }
+  }
+  notifyListeners();
+}
+
+export function getTeacherProfilesServerSnapshot(): TeacherProfile[] {
+  return SERVER_TEACHERS;
+}
+
+export function getTeacherProfilesSnapshot(): TeacherProfile[] {
+  if (!canUseStorage()) return SERVER_TEACHERS;
+  if (cachedTeachers) return cachedTeachers;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.teachers);
+    if (!raw) {
+      cachedTeachers = SERVER_TEACHERS;
+      return cachedTeachers;
+    }
+    const parsed = JSON.parse(raw) as TeacherProfile[];
+    cachedTeachers =
+      Array.isArray(parsed) && parsed.length > 0 ? parsed : SERVER_TEACHERS;
+    return cachedTeachers;
+  } catch {
+    cachedTeachers = SERVER_TEACHERS;
+    return cachedTeachers;
+  }
+}
+
+export function saveTeacherProfiles(profiles: TeacherProfile[]): void {
+  cachedTeachers = profiles;
+  if (canUseStorage()) {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.teachers, JSON.stringify(profiles));
+    } catch {
+      // Ignore storage quota errors safely
+    }
+  }
+  notifyListeners();
+}
+
+export function getDraftServerSnapshot(): DocumentPayload {
+  return DEFAULT_DOCUMENT_PAYLOAD;
+}
+
+export function getDraftSnapshot(): DocumentPayload {
+  if (!canUseStorage()) return DEFAULT_DOCUMENT_PAYLOAD;
+  if (cachedDraft) return cachedDraft;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.draft);
+    if (!raw) {
+      cachedDraft = DEFAULT_DOCUMENT_PAYLOAD;
+      return cachedDraft;
+    }
+    const parsed = JSON.parse(raw) as Partial<DocumentPayload>;
+    cachedDraft = { ...DEFAULT_DOCUMENT_PAYLOAD, ...parsed };
+    return cachedDraft;
+  } catch {
+    cachedDraft = DEFAULT_DOCUMENT_PAYLOAD;
+    return cachedDraft;
+  }
+}
+
+export function saveDraftPayload(payload: DocumentPayload): void {
+  cachedDraft = payload;
+  if (canUseStorage()) {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors safely
+    }
+  }
+  notifyListeners();
+}

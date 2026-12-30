@@ -1,0 +1,84 @@
+import type {
+  DocumentLanguage,
+  DocumentTypeId,
+  PageFormat,
+  ThemeId,
+} from "./document";
+import type { UniversityId } from "./university";
+
+export interface TocEntry {
+  id: string;
+  sectionNo: string;
+  title: string;
+  pageNo: string;
+}
+
+export interface DocumentPayload {
+  universityId: UniversityId;
+  facultyId: string;
+  customFacultyName: string;
+  departmentName: string;
+  degreeProgram: string;
+  documentType: DocumentTypeId;
+  theme: ThemeId;
+  format: PageFormat;
+  language: DocumentLanguage;
+
+  // Course & Topic Metadata
+  courseCode: string;
+  courseTitle: string;
+  title: string;
+  subtitle: string;
+  assignmentNo: string;
+
+  // Lab / Practical / Experiment Metadata
+  experimentNo: string;
+  experimentName: string;
+  experimentDate: string;
+  groupNo: string;
+
+  // Thesis / Proposal / Internship / Field Trip Metadata
+  researchType: string;
+  organizationName: string;
+  organizationAddress: string;
+  fieldLocation: string;
+  durationPeriod: string;
+
+  // Submitted By (Student)
+  studentName: string;
+  studentId: string;
+  registrationNo: string;
+  session: string;
+  semester: string;
+  level: string;
+  hallName: string;
+
+  // Submitted To (Teacher / Supervisor)
+  teacherName: string;
+  teacherDesignation: string;
+  teacherDepartment: string;
+  coSupervisorName: string;
+  coSupervisorDesignation: string;
+
+  // Submission Dates & Academic Term
+  submissionDate: string;
+  academicYear: string;
+
+  // Prose / Front-Matter / Notice Content
+  bodyHeading: string;
+  bodyText: string;
+  keywords: string;
+  referenceNo: string;
+  recipientLine: string;
+  signatoryName: string;
+  signatoryTitle: string;
+
+  // Table of Contents Rows
+  tocEntries: TocEntry[];
+
+  // Display options
+  showCrest: boolean;
+  showWatermark: boolean;
+  showPageBorder: boolean;
+  useBengaliDigits: boolean;
+}

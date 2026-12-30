@@ -1,0 +1,83 @@
+export type DocumentLanguage = "en" | "bn" | "bilingual";
+
+export type PageFormat = "a4" | "16:9";
+
+export type ThemeId =
+  | "classic-institutional"
+  | "modern-editorial"
+  | "minimal-monograph";
+
+export type DocumentCategory =
+  | "coursework-covers"
+  | "research-projects"
+  | "front-matter"
+  | "departmental-forms";
+
+export type TemplateFamily =
+  | "standard-cover"
+  | "thesis-formal"
+  | "presentation-slide"
+  | "declaration-sheet"
+  | "prose-section"
+  | "toc-sheet"
+  | "rubrics-slip"
+  | "letterhead";
+
+export type DocumentTypeId =
+  | "assignment-cover"
+  | "lab-report-cover"
+  | "term-paper-cover"
+  | "project-report-cover"
+  | "thesis-cover"
+  | "internship-report-cover"
+  | "seminar-paper-cover"
+  | "field-trip-report-cover"
+  | "case-study-cover"
+  | "presentation-title-slide"
+  | "lab-manual-cover"
+  | "practical-notebook-cover"
+  | "course-portfolio-cover"
+  | "research-proposal-cover"
+  | "declaration-certificate"
+  | "acknowledgement-page"
+  | "abstract-page"
+  | "table-of-contents"
+  | "assignment-submission-slip"
+  | "academic-letterhead";
+
+export type DocumentFieldGroup =
+  | "course"
+  | "topic"
+  | "experiment"
+  | "research"
+  | "organization"
+  | "student"
+  | "teacher"
+  | "submission"
+  | "prose"
+  | "toc"
+  | "notice";
+
+export interface DocumentTypeDefinition {
+  id: DocumentTypeId;
+  number: number;
+  category: DocumentCategory;
+  templateFamily: TemplateFamily;
+  titleEn: string;
+  titleBn: string;
+  documentHeadingEn: string;
+  documentHeadingBn: string;
+  descriptionEn: string;
+  recommendedFormat: PageFormat;
+  supportedFormats: PageFormat[];
+  fieldGroups: DocumentFieldGroup[];
+}
+
+export interface ThemeDefinition {
+  id: ThemeId;
+  nameEn: string;
+  nameBn: string;
+  tagline: string;
+  fontStyle: "serif" | "sans";
+  previewAccent: string;
+}

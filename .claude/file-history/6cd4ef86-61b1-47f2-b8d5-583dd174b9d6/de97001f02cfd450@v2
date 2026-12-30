@@ -1,0 +1,31 @@
+export interface StudentProfile {
+  id: string;
+  label: string;
+  nameEn: string;
+  nameBn: string;
+  studentId: string;
+  registrationNo: string;
+  session: string;
+  semester: string;
+  level: string;
+  facultyId: string;
+  departmentName: string;
+  hallName: string;
+  email: string;
+  phone: string;
+  updatedAt: string;
+}
+
+export interface TeacherProfile {
+  id: string;
+  label: string;
+  nameEn: string;
+  nameBn: string;
+  designation: string;
+  designationBn: string;
+  departmentName: string;
+  facultyId: string;
+  universityName: string;
+  email: string;
+  updatedAt: string;
+}

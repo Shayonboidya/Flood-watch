@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { fontVariablesClassName } from "@/lib/fonts";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: "UniDoc Studio — Academic Document & Cover Page Generator",
+    template: "%s | UniDoc Studio",
+  },
+  description:
+    "Multi-university academic document and cover page studio supporting Patuakhali Science and Technology University (PSTU), bilingual English & Bengali typography, A4/16:9 layouts, reusable profiles, and Playwright PDF export.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${fontVariablesClassName} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-emerald-100 selection:text-emerald-950">
+        {children}
+      </body>
+    </html>
+  );
+}

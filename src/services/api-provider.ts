@@ -30,8 +30,6 @@ interface ApiResponse {
 }
 
 const DEVICE_ID = "ESP32-FLOOD-001";
-// Temporary reference height for prototype testing
-const SENSOR_REFERENCE_HEIGHT_CM = 150;
 
 const THRESHOLDS: AppConfigThresholds = {
   warningWaterLevelCm: 60,
@@ -72,16 +70,9 @@ function mapReading(reading: ApiReading): SensorReading {
   return {
     deviceId: DEVICE_ID,
     timestamp: reading.createdAt,
-    // waterLevelCm: null,
-    waterLevelCm:
-  reading.waterDistance >= 0 &&
-  reading.waterDistance <= SENSOR_REFERENCE_HEIGHT_CM
-    ? Number(
-        (
-          SENSOR_REFERENCE_HEIGHT_CM - reading.waterDistance
-        ).toFixed(1)
-      )
-    : null,
+    // waterLevelCm is not available from the API; keep it null.
+    // Do not fabricate an estimated water level.
+    waterLevelCm: null,
     distanceCm: reading.waterDistance,
     temperature: reading.temperature,
     humidity: reading.humidity,
@@ -145,7 +136,6 @@ export const apiProvider: DataProvider = {
       : false;
 
     return {
-      isDemo: false,
       latest,
       risk: {
         level: latestReading

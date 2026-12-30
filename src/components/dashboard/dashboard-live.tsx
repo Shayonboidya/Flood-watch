@@ -20,7 +20,7 @@ import { Card, StatCard } from "@/components/shared/ui";
 import { RiskLevelCard } from "@/components/shared/risk";
 import { TrendChart } from "@/components/charts/trend-chart";
 
-const SENSOR_REFERENCE_HEIGHT_CM = 150;
+const DASHBOARD_CACHE_KEY = "flood-monitor-dashboard-cache";
 const DEVICE_ID = "ESP32-FLOOD-001";
 const POLLING_INTERVAL = 5000;
 const HEARTBEAT_TIMEOUT = 120;
@@ -57,11 +57,7 @@ function mapRisk(status: string): RiskLevel {
 }
 
 function mapReading(reading: ApiReading): SensorReading {
-  const validDistance =
-    Number.isFinite(reading.waterDistance) &&
-    reading.waterDistance >= 0 &&
-    reading.waterDistance <= SENSOR_REFERENCE_HEIGHT_CM;
-
+  const validDistance = Number.isFinite(reading.waterDistance) && reading.waterDistance >= 0;
   const validTemperature = Number.isFinite(reading.temperature);
   const validHumidity = Number.isFinite(reading.humidity);
   const validRain = Number.isFinite(reading.rainValue);
@@ -79,13 +75,7 @@ function mapReading(reading: ApiReading): SensorReading {
   return {
     deviceId: DEVICE_ID,
     timestamp: reading.createdAt,
-    waterLevelCm: validDistance
-      ? Number(
-          (
-            SENSOR_REFERENCE_HEIGHT_CM - reading.waterDistance
-          ).toFixed(1)
-        )
-      : null,
+    waterLevelCm: null,
     distanceCm: reading.waterDistance,
     temperature: reading.temperature,
     humidity: reading.humidity,
@@ -95,48 +85,39 @@ function mapReading(reading: ApiReading): SensorReading {
   };
 }
 
-function addEstimate(reading: SensorReading): SensorReading {
-  if (reading.waterLevelCm !== null) return reading;
-
-  const validDistance =
-    Number.isFinite(reading.distanceCm) &&
-    reading.distanceCm >= 0 &&
-    reading.distanceCm <= SENSOR_REFERENCE_HEIGHT_CM;
-
-  return {
-    ...reading,
-    waterLevelCm: validDistance
-      ? Number(
-          (SENSOR_REFERENCE_HEIGHT_CM - reading.distanceCm).toFixed(1)
-        )
-      : null,
-  };
-}
-
 export function DashboardLive({
   initialSummary,
   initialHistory,
   initialAlerts,
 }: DashboardLiveProps) {
   const [summary, setSummary] = useState(initialSummary);
-
-  const [history, setHistory] = useState<SensorReading[]>(
-    initialHistory.map(addEstimate)
+  const [history, setHistory] = useState<SensorReading[]>(initialHistory);
+  const [alerts] = useState(initialAlerts);
+  const [isOffline, setIsOffline] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(
+    initialSummary.latest ? new Date(initialSummary.latest.timestamp).toLocaleTimeString() : null
   );
 
-  const [alerts] = useState(initialAlerts);
-  const [connectionError, setConnectionError] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  useEffect(() => {
+    // Load from cache on mount if initial data is empty
+    if (!initialSummary.latest) {
+      const cached = localStorage.getItem(DASHBOARD_CACHE_KEY);
+      if (cached) {
+        const { summary: cachedSummary, history: cachedHistory } = JSON.parse(cached);
+        setSummary(cachedSummary);
+        setHistory(cachedHistory);
+        setLastUpdated(new Date(cachedSummary.latest.timestamp).toLocaleTimeString());
+        setIsOffline(true);
+      }
+    }
+  }, [initialSummary.latest]);
 
   useEffect(() => {
-    if (initialSummary.isDemo) return;
-
     let active = true;
     let inFlight = false;
 
     const refreshData = async () => {
       if (inFlight) return;
-
       inFlight = true;
 
       try {
@@ -153,7 +134,6 @@ export function DashboardLive({
         if (!active || !data.success) return;
 
         const mappedHistory = (data.readings ?? []).map(mapReading);
-
         setHistory(mappedHistory);
 
         if (data.latest) {
@@ -162,8 +142,7 @@ export function DashboardLive({
             Date.now() - new Date(latest.timestamp).getTime() <
             HEARTBEAT_TIMEOUT * 1000;
 
-          setSummary((previous) => ({
-            ...previous,
+          const updatedSummary = {
             latest,
             risk: {
               level: mapRisk(data.latest!.status),
@@ -171,123 +150,99 @@ export function DashboardLive({
               evaluatedAt: latest.timestamp,
             },
             device: {
-              ...previous.device,
               deviceId: DEVICE_ID,
+              name: "ESP32 Flood Monitoring Station",
               online: isOnline,
               lastHeartbeat: latest.timestamp,
+              firmwareVersion: "ESP32",
             },
-          }));
-        } else {
-          setSummary((previous) => ({
-            ...previous,
-            latest: null,
-            risk: {
-              level: "UNKNOWN",
-              reason: "No sensor readings available.",
-              evaluatedAt: new Date().toISOString(),
-            },
-            device: {
-              ...previous.device,
-              online: false,
-              lastHeartbeat: "",
-            },
-          }));
+            registeredUsers: 0,
+            activeAlerts: 0,
+          };
+
+          setSummary(updatedSummary);
+          localStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify({ summary: updatedSummary, history: mappedHistory }));
         }
 
-        setConnectionError(false);
+        setIsOffline(false);
         setLastUpdated(new Date().toLocaleTimeString());
       } catch (error) {
         console.error("Dashboard refresh error:", error);
-
-        if (active) {
-          setConnectionError(true);
-        }
+        if (active) setIsOffline(true);
       } finally {
         inFlight = false;
       }
     };
 
     void refreshData();
-
-    const interval = setInterval(
-      refreshData,
-      POLLING_INTERVAL
-    );
+    const interval = setInterval(refreshData, POLLING_INTERVAL);
 
     return () => {
       active = false;
       clearInterval(interval);
     };
-  }, [initialSummary.isDemo]);
+  }, []);
 
   const reading = summary.latest;
 
   return (
     <div className="space-y-6">
-      {/* Data source status */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span
             className={`size-2 rounded-full ${
-              summary.isDemo ? "bg-amber-400" : "bg-emerald-400"
+              isOffline ? "bg-amber-400" : "bg-emerald-400"
             }`}
           />
-
           <span className="text-xs font-semibold tracking-wide text-muted">
-            {summary.isDemo ? "DEMO DATA" : "LIVE SENSOR DATA"}
+            {isOffline ? "OFFLINE / STALE DATA" : "LIVE SENSOR DATA"}
           </span>
         </div>
-
         <span className="text-xs text-muted">
           {lastUpdated
-            ? `Last updated: ${lastUpdated}`
+            ? `Last update: ${lastUpdated}`
             : "Waiting for sensor data..."}
         </span>
       </div>
 
-      {connectionError && (
-        <Card>
+      {isOffline && (
+        <Card className="border-amber-400/30 bg-amber-400/10">
           <p className="text-sm text-amber-400">
-            Connection issue. Showing the last available readings.
+            Connection Lost. Showing last received sensor data.
           </p>
         </Card>
       )}
 
-      {/* Risk status */}
       <RiskLevelCard {...summary.risk} />
 
       {!reading ? (
         <Card>
           <p className="text-center text-sm text-muted">
-            No sensor data available yet.
+            No sensor data available. Waiting for connection.
           </p>
         </Card>
       ) : (
         <>
-          {/* Sensor statistics */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               icon={Waves}
-              label="Estimated water level"
-              value={reading.waterLevelCm ?? "Not calibrated"}
-              unit={reading.waterLevelCm === null ? undefined : "cm"}
-              note={`Sensor distance: ${reading.distanceCm.toFixed(1)} cm`}
+              label="Water distance"
+              value={reading.distanceCm.toFixed(1)}
+              unit="cm"
+              note="From sensor, uncalibrated"
             />
-
             <StatCard
               icon={Thermometer}
               label="Temperature"
               value={reading.temperature}
               unit="°C"
             />
-
             <StatCard
               icon={Droplets}
               label="Humidity"
               value={reading.humidity}
               unit="%"
             />
-
             <StatCard
               icon={CloudRain}
               label="Rain sensor"
@@ -297,36 +252,24 @@ export function DashboardLive({
         </>
       )}
 
-      {/* Latest alert */}
       <Card>
         <p className="text-sm text-muted">Latest alert</p>
-        <p className="mt-1">
-          {alerts[0]?.message ?? "No alerts available."}
-        </p>
+        <p className="mt-1">{alerts[0]?.message ?? "No alerts available."}</p>
       </Card>
 
-      {/* Live graph */}
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">
-            Estimated water level, last 24 hours
-          </h2>
-
-          <span className="text-xs text-muted">
-            Refreshes every 5 seconds
-          </span>
+          <h2 className="font-semibold">Sensor distance, last 24 hours</h2>
+          <span className="text-xs text-muted">Refreshes every 5 seconds</span>
         </div>
-
         <TrendChart
           data={history}
-          dataKey="waterLevelCm"
-          label="Estimated water level"
+          dataKey="distanceCm"
+          label="Sensor distance"
           unit="cm"
         />
-
         <p className="mt-3 text-xs text-muted">
-          Experimental estimate using a 150 cm reference height.
-          Not a calibrated flood measurement.
+          Measurements show raw sensor distance. Water level is not calibrated.
         </p>
       </Card>
     </div>

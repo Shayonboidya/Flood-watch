@@ -1,0 +1,77 @@
+import type { DocumentLanguage } from "@/domain/types/document";
+import { formatAcademicDate, toBengaliDigits } from "@/lib/utils";
+
+export interface BilingualLabel {
+  en: string;
+  bn: string;
+}
+
+export const DOC_LABELS = {
+  submittedBy: { en: "Submitted By", bn: "প্রস্তুতকারক / জমাদানকারী" },
+  submittedTo: { en: "Submitted To", bn: "জমাদানকৃত (শিক্ষক)" },
+  supervisedBy: { en: "Supervised By", bn: "তত্ত্বাবধায়ক" },
+  coSupervisor: { en: "Co-Supervisor", bn: "সহ-তত্ত্বাবধায়ক" },
+  studentName: { en: "Name", bn: "নাম" },
+  studentId: { en: "Student ID", bn: "শিক্ষার্থী আইডি" },
+  regNo: { en: "Reg. No.", bn: "রেজিস্ট্রেশন নং" },
+  session: { en: "Session", bn: "শিক্ষাবর্ষ" },
+  levelSemester: { en: "Level & Semester", bn: "লেভেল ও সেমিস্টার" },
+  hall: { en: "Hall", bn: "হল" },
+  courseCode: { en: "Course Code", bn: "কোর্স কোড" },
+  courseTitle: { en: "Course Title", bn: "কোর্সের শিরোনাম" },
+  experimentNo: { en: "Experiment No.", bn: "পরীক্ষণ নং" },
+  experimentName: { en: "Experiment Name", bn: "পরীক্ষণের নাম" },
+  experimentDate: { en: "Date of Experiment", bn: "পরীক্ষণের তারিখ" },
+  groupNo: { en: "Group", bn: "গ্রুপ" },
+  organization: { en: "Host Organization", bn: "সংস্থা / প্রতিষ্ঠান" },
+  fieldLocation: { en: "Field Location", bn: "মাঠ পর্যবেক্ষণ স্থান" },
+  duration: { en: "Duration", bn: "সময়কাল" },
+  submissionDate: { en: "Date of Submission", bn: "জমাদানের তারিখ" },
+  academicYear: { en: "Academic Year", bn: "শিক্ষাবর্ষ" },
+  keywords: { en: "Keywords", bn: "মূলশব্দ (Keywords)" },
+  refNo: { en: "Ref. No.", bn: "স্মারক নং" },
+  date: { en: "Date", bn: "তারিখ" },
+  to: { en: "To", bn: "বরাবর" },
+  subject: { en: "Subject", bn: "বিষয়" },
+  studentSignature: { en: "Student's Signature", bn: "শিক্ষার্থীর স্বাক্ষর" },
+  supervisorSignature: { en: "Supervisor's Signature", bn: "তত্ত্বাবধায়কের স্বাক্ষর" },
+  examinerSignature: { en: "Course Teacher / Examiner", bn: "কোর্স শিক্ষক / পরীক্ষক" },
+  section: { en: "Sec.", bn: "অধ্যায়" },
+  topicTitle: { en: "Contents / Chapter Title", bn: "বিষয়বস্তু / অধ্যায়ের শিরোনাম" },
+  pageNo: { en: "Page", bn: "পৃষ্ঠা" },
+} as const;
+
+export function pickLabel(
+  label: BilingualLabel,
+  language: DocumentLanguage
+): string {
+  if (language === "bn") return label.bn;
+  if (language === "bilingual") return `${label.en} / ${label.bn}`;
+  return label.en;
+}
+
+export function formatValueDigits(
+  value: string,
+  language: DocumentLanguage,
+  useBengaliDigits: boolean
+): string {
+  if (!value) return "";
+  if (useBengaliDigits || language === "bn") {
+    return toBengaliDigits(value);
+  }
+  return value;
+}
+
+export function formatDocDate(
+  isoDate: string,
+  language: DocumentLanguage,
+  useBengaliDigits: boolean
+): string {
+  const formatted = formatAcademicDate(
+    isoDate,
+    language === "bn" ? "bn" : "en"
+  );
+  return useBengaliDigits && language !== "bn"
+    ? toBengaliDigits(formatted)
+    : formatted;
+}

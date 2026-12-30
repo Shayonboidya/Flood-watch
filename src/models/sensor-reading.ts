@@ -42,6 +42,7 @@ const sensorReadingSchema = new Schema<ISensorReading>(
   },
   {
     timestamps: true,
+    collection: "sensor_readings",
   }
 );
 
