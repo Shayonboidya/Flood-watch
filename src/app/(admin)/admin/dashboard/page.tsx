@@ -14,7 +14,12 @@ export default async function AdminOverview() {
     <>
       <RiskLevelCard {...s.risk} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Waves} label="Water level" value={r.waterLevelCm} unit="cm" note={`Updated ${ago}`} />
+        <StatCard
+          icon={Waves}
+          label="Estimated water level"
+          value={r.waterLevelCm ?? "Not calibrated"}
+          unit={r.waterLevelCm === null ? undefined : "cm"}
+        />
         <StatCard icon={Thermometer} label="Temperature" value={r.temperature} unit="°C" note={`Updated ${ago}`} />
         <StatCard icon={Droplets} label="Humidity" value={r.humidity} unit="%" note={`Updated ${ago}`} />
         <StatCard icon={CloudRain} label="Rain sensor" value={r.rainDetected ? "Detected" : "Not detected"} note={`Raw ADC ${r.rainRawValue} (uncalibrated)`} />

@@ -26,7 +26,7 @@ export const mockProvider: DataProvider = {
   },
   async getDashboardSummary(): Promise<DashboardSummary> {
     const now = Date.now(), latest = point(now);
-    const level = latest.waterLevelCm;
+    const level = latest.waterLevelCm ?? 0;
     const lvl = level >= THRESHOLDS.dangerWaterLevelCm ? "DANGER" : level >= THRESHOLDS.warningWaterLevelCm ? "WARNING" : "NORMAL";
     return {
       isDemo: true, latest,
