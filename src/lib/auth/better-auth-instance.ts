@@ -8,6 +8,16 @@ const OTP_EXPIRY_MINUTES = 5;
 
 export const auth = betterAuth({
   database: adapter,
+  user: {
+    additionalFields: {
+      district: {
+        type: "string",
+      },
+      upazila: {
+        type: "string",
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
   },

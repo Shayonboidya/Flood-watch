@@ -32,4 +32,4 @@ export interface AppConfigThresholds {
   heartbeatTimeoutSec: number; notificationCooldownMin: number; geofenceRadiusKm: number;
   station: { latitude: number; longitude: number };
 }
-export interface SessionUser { id: string; name: string; email: string; role: Role }
+export interface SessionUser { id: string; name: string; email: string; role: Role; image?: string | null; emailVerified?: boolean; createdAt?: string; district?: string; upazila?: string }

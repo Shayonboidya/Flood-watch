@@ -8,10 +8,25 @@ export async function getSession(): Promise<SessionUser | null> {
     headers: await headers(),
   });
   if (!session) return null;
+
+  const user = session.user as typeof session.user & {
+    role?: unknown;
+    image?: string | null;
+    emailVerified?: boolean;
+    createdAt?: string | number | Date;
+    district?: string;
+    upazila?: string;
+  };
+
   return {
-    id: session.user.id,
-    name: session.user.name,
-    email: session.user.email,
-    role: ((session.user as any).role === "admin" ? "ADMIN" : "USER"), // Map to Role type
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: (user.role === "admin" ? "ADMIN" : "USER"), // Map to Role type
+    image: user.image ?? null,
+    emailVerified: user.emailVerified ?? false,
+    createdAt: user.createdAt ? new Date(user.createdAt).toISOString() : undefined,
+    district: user.district ?? "",
+    upazila: user.upazila ?? "",
   };
 }
