@@ -13,6 +13,11 @@ async function seed() {
   // Check if admin already exists
   const existingAdmin = await db.collection("user").findOne({ email: adminEmail });
   if (existingAdmin) {
+    // Ensure any previously created admin is marked verified
+    await db.collection("user").updateOne(
+      { email: adminEmail },
+      { $set: { emailVerified: true, role: "admin" } }
+    );
     console.log("Admin already exists");
     process.exit(0);
   }
@@ -26,6 +31,18 @@ async function seed() {
       role: "admin",
     },
   });
+
+  // Mark the seeded administrator as email-verified so login does not require OTP
+  await db.collection("user").updateOne(
+    { email: adminEmail },
+    { $set: { emailVerified: true, role: "admin" } }
+  );
+
+  // Also normalize any other admin accounts created before this fix
+  await db.collection("user").updateMany(
+    { role: "admin", emailVerified: { $ne: true } },
+    { $set: { emailVerified: true } }
+  );
 
   console.log("Admin seeded successfully");
   process.exit(0);

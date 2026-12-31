@@ -29,7 +29,7 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
-    revokeSessionsOnPasswordReset: true,
+    requireEmailVerification: true,
   },
   socialProviders: {
     google: {
@@ -90,7 +90,7 @@ If you did not request this, you can ignore this email. Never share this code wi
               ? rawCode
               : "SMTP_ERROR";
           console.error(`[Email] Failed to send ${type} OTP (${safeCode})`);
-          return;
+          throw new Error("Email delivery failed");
         }
       },
     }),

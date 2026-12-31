@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Link from "next/link";
+import { Eye, EyeOff, LockKeyhole, KeyRound } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 const RESEND_DELAY = 60;
@@ -26,6 +27,10 @@ const schema = z
   });
 
 type ResetFormValues = z.infer<typeof schema>;
+
+const input =
+  "w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-fg outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-60";
+const label = "mb-1 block text-sm font-medium text-muted";
 
 export function ResetPasswordForm({ initialEmail }: { initialEmail: string }) {
   const r = useRouter();
@@ -121,150 +126,156 @@ export function ResetPasswordForm({ initialEmail }: { initialEmail: string }) {
     }
   };
 
+  const inputClass = (hasError: boolean) =>
+    `${input} ${hasError ? "border-danger/60" : "border-line"}`;
+
   return (
-    <form
-      onSubmit={handleSubmit(submit)}
-      className="mx-auto mt-16 w-full max-w-sm space-y-4 rounded-2xl border border-line bg-card p-6"
-    >
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold">Reset password</h1>
-        {initialEmail && (
-          <p className="text-xs text-muted">
-            If an account exists for that email, a 6-digit reset code has been
-            sent.
+    <div className="flex min-h-screen items-center justify-center bg-black/60 px-4 py-10">
+      <div className="w-full max-w-md">
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+            <KeyRound className="size-6" aria-hidden />
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Reset password</h1>
+          <p className="mt-1 text-sm text-muted">
+            Enter the reset code sent to your email and set a new password.
           </p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor="email" className="mb-1 block text-sm text-muted">
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-primary"
-          aria-invalid={!!errors.email}
-          {...register("email")}
-        />
-        {errors.email && (
-          <p role="alert" className="mt-1 text-xs text-danger">
-            {errors.email.message}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor="otp" className="mb-1 block text-sm text-muted">
-          6-digit reset code
-        </label>
-        <input
-          id="otp"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm tracking-widest outline-none focus:border-primary"
-          aria-invalid={!!errors.otp}
-          {...register("otp")}
-        />
-        {errors.otp && (
-          <p role="alert" className="mt-1 text-xs text-danger">
-            {errors.otp.message}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <label htmlFor="password" className="mb-1 block text-sm text-muted">
-          New password
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="password"
-            type={show ? "text" : "password"}
-            autoComplete="new-password"
-            className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-primary"
-            aria-invalid={!!errors.password}
-            {...register("password")}
-          />
-          <button
-            type="button"
-            onClick={() => setShow((s) => !s)}
-            aria-label={show ? "Hide passwords" : "Show passwords"}
-            className="rounded-lg border border-line px-3 text-xs hover:bg-white/5"
-          >
-            {show ? "Hide" : "Show"}
-          </button>
         </div>
-        {errors.password && (
-          <p role="alert" className="mt-1 text-xs text-danger">
-            {errors.password.message}
-          </p>
-        )}
+
+        <div className="rounded-2xl border border-line bg-card p-6 shadow-xl shadow-black/30">
+          <form onSubmit={handleSubmit(submit)} className="space-y-4">
+            <div>
+              <label htmlFor="email" className={label}>
+                Email address
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                className={inputClass(!!errors.email)}
+                aria-invalid={!!errors.email}
+                {...register("email")}
+              />
+              {errors.email && (
+                <p role="alert" className="mt-1 text-xs text-danger">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="otp" className={label}>
+                6-digit reset code
+              </label>
+              <input
+                id="otp"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                className={`${inputClass(!!errors.otp)} text-center text-lg tracking-[0.5em]`}
+                aria-invalid={!!errors.otp}
+                {...register("otp")}
+              />
+              {errors.otp && (
+                <p role="alert" className="mt-1 text-xs text-danger">
+                  {errors.otp.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="password" className={label}>
+                New password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={show ? "text" : "password"}
+                  autoComplete="new-password"
+                  className={`${inputClass(!!errors.password)} pr-10`}
+                  aria-invalid={!!errors.password}
+                  {...register("password")}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShow((s) => !s)}
+                  aria-label={show ? "Hide new password" : "Show new password"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-fg"
+                >
+                  {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
+              {errors.password && (
+                <p role="alert" className="mt-1 text-xs text-danger">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="confirm" className={label}>
+                Confirm password
+              </label>
+              <input
+                id="confirm"
+                type={show ? "text" : "password"}
+                autoComplete="new-password"
+                className={inputClass(!!errors.confirm)}
+                aria-invalid={!!errors.confirm}
+                {...register("confirm")}
+              />
+              {errors.confirm && (
+                <p role="alert" className="mt-1 text-xs text-danger">
+                  {errors.confirm.message}
+                </p>
+              )}
+            </div>
+
+            {msg && (
+              <p role="status" className="rounded-lg border border-success/30 bg-success/10 p-2 text-sm text-success">
+                {msg}
+              </p>
+            )}
+            {resendMsg && (
+              <p role="status" className="rounded-lg border border-success/30 bg-success/10 p-2 text-sm text-success">
+                {resendMsg}
+              </p>
+            )}
+            {err && (
+              <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 p-2 text-sm text-danger">
+                {err}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting || done}
+              className="w-full rounded-lg bg-primary py-2 font-medium text-bg hover:opacity-90 disabled:opacity-50"
+            >
+              {isSubmitting ? "Resetting…" : "Reset password"}
+            </button>
+          </form>
+
+          <div className="mt-4 flex items-center justify-between gap-2 text-xs text-muted">
+            <button
+              type="button"
+              onClick={resendCode}
+              disabled={countdown > 0 || resending || done}
+              className="font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {resending
+                ? "Sending…"
+                : countdown > 0
+                  ? `Resend code in ${countdown}s`
+                  : "Resend code"}
+            </button>
+            <Link href="/login" className="font-medium text-primary hover:underline">
+              Back to login
+            </Link>
+          </div>
+        </div>
       </div>
-
-      <div>
-        <label htmlFor="confirm" className="mb-1 block text-sm text-muted">
-          Confirm password
-        </label>
-        <input
-          id="confirm"
-          type={show ? "text" : "password"}
-          autoComplete="new-password"
-          className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-primary"
-          aria-invalid={!!errors.confirm}
-          {...register("confirm")}
-        />
-        {errors.confirm && (
-          <p role="alert" className="mt-1 text-xs text-danger">
-            {errors.confirm.message}
-          </p>
-        )}
-      </div>
-
-      {msg && (
-        <p role="status" className="text-sm text-ok">
-          {msg}
-        </p>
-      )}
-      {resendMsg && (
-        <p role="status" className="text-sm text-ok">
-          {resendMsg}
-        </p>
-      )}
-      {err && (
-        <p role="alert" className="text-sm text-danger">
-          {err}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={isSubmitting || done}
-        className="w-full rounded-lg bg-primary py-2 font-medium text-bg disabled:opacity-50"
-      >
-        {isSubmitting ? "Please wait…" : "Reset password"}
-      </button>
-
-      <div className="flex items-center justify-between text-xs text-muted">
-        <button
-          type="button"
-          onClick={resendCode}
-          disabled={countdown > 0 || resending || done}
-          className="font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {resending
-            ? "Sending…"
-            : countdown > 0
-              ? `Resend code in ${countdown}s`
-              : "Resend code"}
-        </button>
-        <Link href="/login" className="underline">
-          Back to login
-        </Link>
-      </div>
-    </form>
+    </div>
   );
 }
