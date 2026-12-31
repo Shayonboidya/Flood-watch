@@ -15,10 +15,21 @@ export default function ForgotPasswordPage() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<{ email: string }>({ resolver: zodResolver(schema) });
 
   const submit = async (v: { email: string }) => {
-    setErr(""); setMsg("");
+    setErr("");
+    setMsg("");
+    const email = v.email.trim();
     try {
-      await authClient.emailOtp.requestPasswordReset({ email: v.email });
+      const { error } = await authClient.emailOtp.requestPasswordReset({
+        email,
+      });
+
+      if (error) {
+        setErr(error.message || "Unable to send reset code. Please try again.");
+        return;
+      }
+
       setMsg("If an account exists for that email, a reset code has been sent.");
+      r.push(`/reset-password?email=${encodeURIComponent(email)}`);
     } catch {
       setErr("Something went wrong. Please try again.");
     }
@@ -32,7 +43,7 @@ export default function ForgotPasswordPage() {
         <input id="email" type="email" className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-primary" aria-invalid={!!errors.email} {...register("email")} />
         {errors.email && <p role="alert" className="mt-1 text-xs text-danger">{errors.email.message}</p>}
       </div>
-      {msg && <p className="text-sm text-success">{msg}</p>}
+      {msg && <p role="status" className="text-sm text-ok">{msg}</p>}
       {err && <p role="alert" className="text-sm text-danger">{err}</p>}
       <button disabled={isSubmitting} className="w-full rounded-lg bg-primary py-2 font-medium text-bg disabled:opacity-50">{isSubmitting ? "Please wait…" : "Send reset code"}</button>
       <p className="text-xs text-muted"><a href="/login" className="underline">Back to login</a></p>

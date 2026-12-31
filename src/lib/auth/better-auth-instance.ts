@@ -4,7 +4,16 @@ import { admin } from "better-auth/plugins/admin";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { sendEmail } from "@/lib/email";
 
-const OTP_EXPIRY_MINUTES = 1;
+const OTP_EXPIRY_MINUTES = 5;
+const OTP_EXPIRY_SECONDS = OTP_EXPIRY_MINUTES * 60;
+const OTP_EXPIRY_LABEL = `${OTP_EXPIRY_MINUTES} minutes`;
+const SAFE_SMTP_ERROR_CODES = new Set([
+  "EAUTH",
+  "ECONNECTION",
+  "ETIMEDOUT",
+  "EENVELOPE",
+  "ESOCKET",
+]);
 
 export const auth = betterAuth({
   database: adapter,
@@ -20,6 +29,7 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
+    revokeSessionsOnPasswordReset: true,
   },
   socialProviders: {
     google: {
@@ -34,6 +44,9 @@ export const auth = betterAuth({
   plugins: [
     admin(),
     emailOTP({
+      sendVerificationOnSignUp: true,
+      expiresIn: OTP_EXPIRY_SECONDS,
+      storeOTP: "hashed",
       async sendVerificationOTP({ email, otp, type }) {
         let subject = "Flood Watch - Verification Code";
         let purpose = "verify your email address";
@@ -50,7 +63,7 @@ export const auth = betterAuth({
 
         const text = `Your Flood Watch verification code is ${otp}.
 
-Use this code to ${purpose}. The code expires in ${OTP_EXPIRY_MINUTES} minutes.
+Use this code to ${purpose}. The code expires in ${OTP_EXPIRY_LABEL}.
 
 If you did not request this, you can ignore this email. Never share this code with anyone.`;
 
@@ -60,7 +73,7 @@ If you did not request this, you can ignore this email. Never share this code wi
   <h2 style="margin:0 0 12px;">Flood Watch</h2>
   <p style="margin:0 0 12px;">Use the following code to ${purpose}:</p>
   <p style="font-size:28px;font-weight:bold;letter-spacing:4px;margin:16px 0;">${otp}</p>
-  <p style="margin:0 0 12px;">This code expires in ${OTP_EXPIRY_MINUTES} minutes.</p>
+  <p style="margin:0 0 12px;">This code expires in ${OTP_EXPIRY_LABEL}.</p>
   <p style="font-size:12px;color:#555;margin:16px 0 0;">If you did not request this, you can ignore this email. Never share this code with anyone.</p>
 </body>
 </html>`;
@@ -68,8 +81,16 @@ If you did not request this, you can ignore this email. Never share this code wi
         try {
           await sendEmail({ to: email, subject, text, html });
         } catch (error) {
-          console.error(`[Email] Failed to send ${type} OTP to ${email}:`, error instanceof Error ? error.message : error);
-          throw error;
+          const rawCode =
+            error && typeof error === "object" && "code" in error
+              ? (error as { code?: unknown }).code
+              : undefined;
+          const safeCode =
+            typeof rawCode === "string" && SAFE_SMTP_ERROR_CODES.has(rawCode)
+              ? rawCode
+              : "SMTP_ERROR";
+          console.error(`[Email] Failed to send ${type} OTP (${safeCode})`);
+          return;
         }
       },
     }),

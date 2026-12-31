@@ -10,6 +10,7 @@ const RESEND_DELAY = 60;
 export function OTPForm({ email }: { email: string }) {
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [err, setErr] = useState("");
+  const [resentMsg, setResentMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(RESEND_DELAY);
@@ -92,6 +93,7 @@ export function OTPForm({ email }: { email: string }) {
 
     setLoading(true);
     setErr("");
+    setResentMsg("");
 
     try {
       const { error } = await authClient.emailOtp.verifyEmail({
@@ -118,6 +120,7 @@ export function OTPForm({ email }: { email: string }) {
 
     setResending(true);
     setErr("");
+    setResentMsg("");
 
     try {
       const { error } = await authClient.emailOtp.sendVerificationOtp({
@@ -131,6 +134,7 @@ export function OTPForm({ email }: { email: string }) {
       }
 
       setOtp(Array(OTP_LENGTH).fill(""));
+      setResentMsg("A new verification code has been sent to your email.");
       setCountdown(RESEND_DELAY);
       inputRefs.current[0]?.focus();
     } catch {
@@ -164,7 +168,7 @@ export function OTPForm({ email }: { email: string }) {
         <h1 className="text-2xl font-bold">Verify your email</h1>
 
         <p className="mt-2 text-sm text-muted">
-          We&nbsp;ve sent a 6-digit verification code to
+          We&apos;ve sent a 6-digit verification code to
         </p>
 
         <p className="mt-1 break-all text-sm font-semibold text-foreground">
@@ -201,6 +205,12 @@ export function OTPForm({ email }: { email: string }) {
           </div>
         </div>
 
+        {resentMsg && (
+          <p role="status" className="rounded-lg bg-ok/10 p-3 text-center text-sm text-ok">
+            {resentMsg}
+          </p>
+        )}
+
         {err && (
           <p role="alert" className="rounded-lg bg-danger/10 p-3 text-center text-sm text-danger">
             {err}
@@ -225,7 +235,7 @@ export function OTPForm({ email }: { email: string }) {
       </form>
 
       <div className="mt-6 text-center text-sm">
-        <p className="text-muted">Didn&nbsp;t receive the code?</p>
+        <p className="text-muted">Didn&apos;t receive the code?</p>
 
         <button
           type="button"

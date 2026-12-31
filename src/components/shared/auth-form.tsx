@@ -56,27 +56,31 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
     try {
       if (mode === "login") {
-        const { error } = await authClient.signIn.email({
+        const { data, error } = await authClient.signIn.email({
           email: v.email,
           password: v.password,
         });
 
-        if (error) {
-          setErr(error.message || "Login failed.");
+        if (error || !data?.user) {
+          setErr(error?.message || "Invalid email or password.");
           return;
         }
 
-        r.push(homeFor("USER"));
+        const role =
+          (data.user as { role?: unknown }).role === "admin"
+            ? "ADMIN"
+            : "USER";
+        r.push(homeFor(role));
         r.refresh();
       } else {
-        const { error } = await authClient.signUp.email({
+        const { data, error } = await authClient.signUp.email({
           email: v.email,
           password: v.password,
           name: v.name!,
         });
 
-        if (error) {
-          setErr(error.message || "Registration failed.");
+        if (error || !data?.user) {
+          setErr(error?.message || "Registration failed.");
           return;
         }
 
@@ -92,10 +96,17 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     setSocialLoading(provider);
 
     try {
-      await authClient.signIn.social({
+      const result = await authClient.signIn.social({
         provider,
         callbackURL: "/dashboard",
       });
+
+      if (result?.error) {
+        setErr(
+          result.error.message || `${provider} login failed. Please try again.`
+        );
+        setSocialLoading(null);
+      }
     } catch {
       setErr(`${provider} login failed. Please try again.`);
       setSocialLoading(null);
