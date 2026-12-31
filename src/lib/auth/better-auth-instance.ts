@@ -4,7 +4,7 @@ import { admin } from "better-auth/plugins/admin";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { sendEmail } from "@/lib/email";
 
-const OTP_EXPIRY_MINUTES = 5;
+const OTP_EXPIRY_MINUTES = 1;
 
 export const auth = betterAuth({
   database: adapter,
